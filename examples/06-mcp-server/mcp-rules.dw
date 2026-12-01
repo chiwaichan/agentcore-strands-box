@@ -1,0 +1,17 @@
+// Rules about MCP traffic. mcp:call carries: server, method,
+// and optionally tool, prompt, uri.
+
+// At most 30 responses from the aws-knowledge server in one hour.
+@id("mcp_rate_limit")
+@description("At most 30 aws-knowledge MCP responses in one hour.")
+forbid (principal, action == Box::Action::"mcp:call", resource)
+when { context.input.server == "aws-knowledge" }
+when temporal {
+  exists (total: Long). (
+    (count for (t: Timepoint). where (
+      formerly within 1h (
+        Box::Action::"mcp:call"::response{ input.server: "aws-knowledge" } && tp(t)
+      )
+    )) == total && total >= 30
+  )
+};

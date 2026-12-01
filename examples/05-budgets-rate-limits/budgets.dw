@@ -1,0 +1,35 @@
+// Budgets over time. Each rule counts events in the box's recorded
+// history and refuses once a total is reached. Always write a budget
+// as a forbid. Counts survive a box restart (same --box-id).
+
+// At most 50 completed file-content writes in one hour (shell/Python).
+// The 51st is refused until the oldest counted write ages out.
+@id("write_budget")
+@description("At most 50 content writes completed in one hour.")
+forbid (principal, action == Box::Action::"fs:write", resource)
+when { context.input.operation == Box::FsWriteOperation::"write_content" }
+when temporal {
+  exists (total: Long). (
+    (count for (t: Timepoint). where (
+      formerly within 1h (
+        Box::Action::"fs:write"::response{ input.path: _, input.operation: Box::FsWriteOperation::"write_content", output.result: Box::FsResponseResult::"completed" } && tp(t)
+      )
+    )) == total && total >= 50
+  )
+};
+
+// At most 60 responses from api.github.com in 10 minutes.
+// The open policy permits the host; this caps the rate.
+@id("github_rate_limit")
+@description("At most 60 api.github.com responses in 10 minutes.")
+forbid (principal, action == Box::Action::"http:request", resource)
+when { context.input.host == "api.github.com" }
+when temporal {
+  exists (total: Long). (
+    (count for (t: Timepoint). where (
+      formerly within 10m (
+        Box::Action::"http:request"::response{ input.host: "api.github.com" } && tp(t)
+      )
+    )) == total && total >= 60
+  )
+};

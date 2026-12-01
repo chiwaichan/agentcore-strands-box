@@ -1,7 +1,45 @@
 # agentcore-strands-box
 
-Trying out [Strands Box](https://strandsagents.com/docs/user-guide/box/quickstart/) running inside [Amazon Bedrock AgentCore Runtime](https://aws.amazon.com/bedrock/agentcore/).
+Trying out [Strands Box](https://strandsagents.com/docs/user-guide/box/quickstart/) — a sandbox for AI coding agents —
+alone first, then inside [Amazon Bedrock AgentCore Runtime](https://aws.amazon.com/bedrock/agentcore/).
 
-- Strands Box: local sandbox for AI agents, with policy written in Dogwood
-- AgentCore Runtime: per-session microVMs in AWS
-- Goal: run a coding agent in a box, inside an AgentCore microVM
+**Start here: [WHAT-WAS-DONE.md](WHAT-WAS-DONE.md)** — a short, plain write-up of everything in this repo.
+
+## The idea
+
+- A coding agent (Claude Code) runs **inside a box**.
+- It can only touch the project folder.
+- Every command, file access, and network call is checked against a **policy** first.
+- Your keys stay outside the box — the agent only ever sees a stand-in.
+
+## Quick start
+
+```sh
+brew install --cask strands-agents/tap/box
+./install-profiles.sh
+export AWS_PROFILE=dev-admin
+box run net-scoped
+```
+
+## The examples
+
+| # | Folder | Shows |
+| --- | --- | --- |
+| 01 | [examples/01-hello-box](examples/01-hello-box) | Run Claude Code in a box via Bedrock |
+| 02 | [examples/02-network-scoped](examples/02-network-scoped) | Allow only named hosts, deny the rest |
+| 03 | [examples/03-filesystem-guardrails](examples/03-filesystem-guardrails) | Denied folders, read-only folders, no `rm` |
+| 04 | [examples/04-command-guards](examples/04-command-guards) | `git push` only after `npm test` passed |
+| 05 | [examples/05-budgets-rate-limits](examples/05-budgets-rate-limits) | Caps per hour: file writes, API calls |
+| 06 | [examples/06-mcp-server](examples/06-mcp-server) | An MCP server with a call limit |
+| 07 | [examples/07-credentialed-route](examples/07-credentialed-route) | Use an API key the agent never sees |
+| 08 | [examples/08-audit-history](examples/08-audit-history) | Read back every allow/deny decision |
+| ☁️ | [agentcore](agentcore) | The same box, deployed inside AgentCore Runtime |
+
+Each folder has its own README with copy-paste commands.
+
+## Requirements
+
+- Apple Silicon Mac (macOS 15+) or Linux
+- Claude Code from the **native installer** (`curl -fsSL https://claude.ai/install.sh | bash`) —
+  a Homebrew/npm Claude Code crashes inside the box
+- An AWS profile that can call Claude on Bedrock (here: `dev-admin`)

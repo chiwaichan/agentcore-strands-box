@@ -1,0 +1,30 @@
+# Scoped network: the agent reaches ONLY the model and the hosts routed below.
+# Run from the project folder:
+#   ./install-profiles.sh && box run net-scoped
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "net-scoped"
+
+[project]
+access = "write"
+
+[options]
+claude.host = "bedrock"
+# Claude Code prompts off: the box policy is the guardrail (yolo mode, safely).
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+
+# A route permits a host for every program in the box.
+# Box writes the net:connect and http:request permits for you.
+[egress.strands-docs]
+destinations = ["strandsagents.com"]
+
+[egress.aws-docs]
+destinations = ["docs.aws.amazon.com"]

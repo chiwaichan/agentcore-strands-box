@@ -1,0 +1,4 @@
+.box/
+.mcp.json
+secrets/
+vendor/

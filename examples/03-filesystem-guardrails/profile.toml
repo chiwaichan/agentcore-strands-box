@@ -1,0 +1,30 @@
+# Filesystem guardrails: project access, denied folders, read-only folders.
+# Run from the project folder:
+#   ./install-profiles.sh && box run fs-guardrails
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw", "guardrails.dw"]
+
+[profile]
+name = "fs-guardrails"
+
+[project]
+# "write" (default), "read", or "none".
+access = "write"
+
+[options]
+claude.host = "bedrock"
+# Claude Code prompts off: the box policy is the guardrail (yolo mode, safely).
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+
+[filesystem]
+# deny: NO process in the box reaches these folders — not the agent's file
+# tools, not the shell, not tools, not MCP servers.
+deny = [{ path = "${{ workspace }}/secrets", optional = true }]
+# deny_write: every process keeps these folders read-only.
+deny_write = [{ path = "${{ workspace }}/vendor", optional = true }]

@@ -1,0 +1,74 @@
+"""AgentCore Runtime entrypoint that runs Claude Code inside a Strands Box.
+
+AgentCore contract:
+  GET  /ping         -> {"status": "Healthy"}
+  POST /invocations  -> {"prompt": "..."} in, {"result": "..."} out
+"""
+
+import json
+import subprocess
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+WORKSPACE = "/home/agent/workspace"
+TIMEOUT_SECONDS = 600
+
+
+def run_in_box(prompt: str) -> dict:
+    """Run one Claude Code turn inside a box and return its output."""
+    cmd = [
+        "box", "run", "claude", "--no-banner",
+        "--", "-p", prompt, "--output-format", "json",
+    ]
+    proc = subprocess.run(
+        cmd,
+        cwd=WORKSPACE,
+        capture_output=True,
+        text=True,
+        timeout=TIMEOUT_SECONDS,
+    )
+    if proc.returncode != 0:
+        return {"error": proc.stderr[-4000:], "exit_code": proc.returncode}
+    # Claude Code -p --output-format json prints one JSON object;
+    # box notes go to stderr.
+    for line in reversed(proc.stdout.strip().splitlines()):
+        line = line.strip()
+        if line.startswith("{"):
+            return {"result": json.loads(line)}
+    return {"result": proc.stdout[-4000:]}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def _send(self, code: int, body: dict) -> None:
+        data = json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        if self.path == "/ping":
+            self._send(200, {"status": "Healthy"})
+        else:
+            self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        if self.path != "/invocations":
+            self._send(404, {"error": "not found"})
+            return
+        length = int(self.headers.get("Content-Length", 0))
+        try:
+            payload = json.loads(self.rfile.read(length) or b"{}")
+            prompt = payload.get("prompt") or payload.get("input") or ""
+            if not prompt:
+                self._send(400, {"error": "send {\"prompt\": \"...\"}"})
+                return
+            self._send(200, run_in_box(prompt))
+        except subprocess.TimeoutExpired:
+            self._send(504, {"error": "box run timed out"})
+        except Exception as exc:  # noqa: BLE001 - report any failure to the caller
+            self._send(500, {"error": str(exc)})
+
+
+if __name__ == "__main__":
+    HTTPServer(("0.0.0.0", 8080), Handler).serve_forever()

@@ -1,0 +1,28 @@
+// Scoped policy for the cloud box: the agent reaches Bedrock (via the
+// @box/bedrock pack's route) and nothing else on the network.
+// Everything unlisted is refused: default-deny.
+
+// Let the box's shell run each command the agent gives it. Each file a
+// command touches is still its own decision.
+@id("shell_commands")
+permit (principal, action == Box::Action::"shell:exec", resource);
+
+// Let programs read and write /dev/null.
+@id("dev_null")
+permit (principal, action in [Box::Action::"fs:read", Box::Action::"fs:write"], resource)
+when { context.input.path == "/dev/null" };
+
+// Budget: at most 200 completed content writes per hour per box.
+@id("write_budget")
+@description("At most 200 content writes completed in one hour.")
+forbid (principal, action == Box::Action::"fs:write", resource)
+when { context.input.operation == Box::FsWriteOperation::"write_content" }
+when temporal {
+  exists (total: Long). (
+    (count for (t: Timepoint). where (
+      formerly within 1h (
+        Box::Action::"fs:write"::response{ input.path: _, input.operation: Box::FsWriteOperation::"write_content", output.result: Box::FsResponseResult::"completed" } && tp(t)
+      )
+    )) == total && total >= 200
+  )
+};

@@ -1,0 +1,30 @@
+# Credentialed route: the agent uses an API without ever seeing the key.
+# Run from the project folder:
+#   GITHUB_TOKEN=ghp_yourtoken box run cred-route
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "cred-route"
+
+[project]
+access = "write"
+
+[options]
+claude.host = "bedrock"
+# Claude Code prompts off: the box policy is the guardrail (yolo mode, safely).
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+
+# The agent gets a stand-in value. Box swaps in the real GITHUB_TOKEN
+# (read from the shell that runs `box`) as the request leaves for
+# api.github.com — and ONLY for api.github.com.
+[egress.github]
+destinations = ["api.github.com"]
+secret.ref = "env://GITHUB_TOKEN"
+secret.header = "authorization"

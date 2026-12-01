@@ -1,0 +1,35 @@
+# Strands Box + Claude Code inside an AgentCore Runtime container.
+# AgentCore requires linux/arm64 and an HTTP server on port 8080.
+FROM --platform=linux/arm64 public.ecr.aws/amazonlinux/amazonlinux:2023
+
+# Box on Linux needs: glibc 2.34+ (AL2023 has it), libgcc, python3,
+# curl, and GNU utilities.
+RUN dnf install -y libgcc python3 tar gzip gawk sed grep coreutils \
+        diffutils findutils git shadow-utils util-linux && \
+    dnf clean all
+
+# Non-root user: Box writes project files as root when run as root.
+RUN useradd -m agent
+USER agent
+WORKDIR /home/agent
+
+# Native Claude Code (the npm package does not work in a box).
+RUN curl -fsSL https://claude.ai/install.sh | bash
+
+# Strands Box.
+RUN curl -fsSL https://raw.githubusercontent.com/strands-agents/box/main/install.sh | sh && \
+    ~/.local/bin/box telemetry off || true
+
+ENV PATH="/home/agent/.local/bin:${PATH}"
+
+# The Box profile and policy baked into the image.
+COPY --chown=agent:agent profile/ /home/agent/.strands/box/profiles/claude/
+
+# The workspace the agent works in (one per session).
+RUN mkdir -p /home/agent/workspace
+
+# The HTTP server AgentCore calls.
+COPY --chown=agent:agent app.py /home/agent/app.py
+
+EXPOSE 8080
+ENTRYPOINT ["python3", "/home/agent/app.py"]

@@ -1,0 +1,29 @@
+# MCP under policy: give the agent an MCP server, then limit it.
+# Run from the project folder:
+#   ./install-profiles.sh && box run mcp-demo
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw", "mcp-rules.dw"]
+
+[profile]
+name = "mcp-demo"
+
+[project]
+access = "write"
+
+[options]
+claude.host = "bedrock"
+# Claude Code prompts off: the box policy is the guardrail (yolo mode, safely).
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+# Keep host MCP servers out; declare the one we want explicitly below.
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+
+# The AWS Knowledge MCP server: public, remote, no key needed.
+# Box writes the server's call and network permits itself.
+[mcp.aws-knowledge]
+type = "http"
+destinations = ["knowledge-mcp.global.api.aws"]

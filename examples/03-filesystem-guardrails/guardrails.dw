@@ -1,0 +1,14 @@
+// Extra filesystem rules for the box's shell and Python.
+// A forbid always wins over every permit.
+
+// Nothing is removed from the command line, under any alias or spelling
+// that resolves to the shell's rm.
+@id("no_rm")
+@description("Nothing is removed from the command line.")
+forbid (principal, action == Box::Action::"shell:exec", resource)
+when { context.input.program == "rm" };
+
+// No file deletes through the shell or Python either (rm is only one way).
+@id("no_delete")
+@description("No file or folder is deleted in this box.")
+forbid (principal, action == Box::Action::"fs:delete", resource);

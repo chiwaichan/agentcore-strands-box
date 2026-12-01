@@ -1,0 +1,18 @@
+# Box profile baked into the AgentCore container image.
+# Headless: permission prompts off — the box's policy is the guardrail.
+packs = ["@box/claude", "@box/bedrock", "@box/git"]
+policies = ["policy.dw"]
+
+[project]
+access = "write"
+
+[options]
+claude.host = "bedrock"
+bedrock.sign-in = "aws"
+# The runtime's execution role signs requests outside the box.
+agent.skip-permissions = "true"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"

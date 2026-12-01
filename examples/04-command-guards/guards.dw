@@ -1,0 +1,30 @@
+// Semantic command guards. These read the box's recorded history
+// (`when temporal` / `unless temporal`), so a rule can depend on what
+// actually happened earlier in the run.
+
+// `git push` runs only when an `npm test` exited 0 in the last 15 minutes.
+// Before the first pass, or once the last pass is too old, it is refused.
+// The @box/git and @box/npm packs write the shell:spawn permits for git
+// and npm, so nothing else is needed.
+@id("test_before_push")
+@description("Run npm test (and pass) within 15 minutes before git push.")
+forbid (principal, action == Box::Action::"shell:spawn", resource)
+when {
+  context.input.program == "git" &&
+  context.input has arg1 && context.input.arg1 == "push"
+}
+unless temporal {
+  formerly within 15m (
+    Box::Action::"shell:spawn"::response{ input.program: "npm", input.arg1: "test", output.status: 0 }
+  )
+};
+
+// `git commit --amend` is never allowed: history stays append-only.
+@id("no_amend")
+@description("No git commit --amend in this box.")
+forbid (principal, action == Box::Action::"shell:spawn", resource)
+when {
+  context.input.program == "git" &&
+  context.input has arg1 && context.input.arg1 == "commit" &&
+  context.input has arg2 && context.input.arg2 == "--amend"
+};

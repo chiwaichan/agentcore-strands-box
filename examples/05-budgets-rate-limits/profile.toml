@@ -1,0 +1,22 @@
+# Budgets and rate limits: cap how much the agent can do over time.
+# Run from the project folder:
+#   ./install-profiles.sh && box run budgets
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw", "budgets.dw"]
+
+[profile]
+name = "budgets"
+
+[project]
+access = "write"
+
+[options]
+claude.host = "bedrock"
+# Claude Code prompts off: the box policy is the guardrail (yolo mode, safely).
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
