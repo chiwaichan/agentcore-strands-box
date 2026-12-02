@@ -37,6 +37,7 @@ box run net-scoped
 | 09 | [examples/09-headless-ci](examples/09-headless-ci) | Headless runs and a CI gate on exit codes |
 | 10 | [examples/10-other-agents](examples/10-other-agents) | Codex and Kiro in the same box |
 | 11 | [examples/11-model-providers](examples/11-model-providers) | Anthropic API, claude.ai subscription, OpenAI |
+| 12 | [examples/12-tool-packs](examples/12-tool-packs) | gh + uv packs, and a custom jq tool |
 | ☁️ | [agentcore](agentcore) | The same box, deployed inside AgentCore Runtime |
 
 Each folder has its own README with copy-paste commands.

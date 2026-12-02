@@ -1,0 +1,36 @@
+# A toolbox: give the agent more toolchains, each under policy.
+# Two ways shown:
+#   1. A PACK the Box ships (@box/gh, @box/uv) — one line in `packs`.
+#   2. A CUSTOM TOOL Box has no pack for (jq) — a [tool.jq] table.
+# Run from the project folder:
+#   ./install-profiles.sh && box run toolbox
+packs = [
+  "@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm",
+  # gh extends @box/git and routes github.com + api.github.com.
+  "@box/gh",
+  # uv routes pypi.org and files.pythonhosted.org; its cache and Pythons
+  # go in the project (the box refuses ~/.cache writes).
+  "@box/uv",
+]
+policies = ["policy.dw"]
+
+[profile]
+name = "toolbox"
+
+[project]
+access = "write"
+
+# A tool no pack covers: `program` finds jq on the host PATH, and Box
+# writes its command, spawn permits, runtime grants, and private tmp.
+[tool.jq]
+program = "jq"
+
+[options]
+claude.host = "bedrock"
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"

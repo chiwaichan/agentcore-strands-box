@@ -44,6 +44,10 @@ Last updated: 1 December 2026 (Box 0.3.3).
   with a fake key: box injected it, Anthropic answered "Invalid API key",
   permits visible in history. Real-key runs need keys this machine
   doesn't hold.
+- [x] **12 — Tool packs** (`examples/12-tool-packs`)
+  toolbox profile: @box/gh + @box/uv packs, custom `[tool.jq]` with
+  `program = "jq"`. Proven live: uv 0.9.9, gh 2.83.1, and a jq filter
+  all ran boxed in one headless prompt.
 
 ## Done — AgentCore
 
@@ -56,9 +60,6 @@ Last updated: 1 December 2026 (Box 0.3.3).
 Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
 and the profile reference). Numbering continues from 08.
 
-- [ ] **12 — Tool packs**
-  Add tools under policy: `gh`, `go`, `cargo`, `uv`/`uvx`, `rg`, `bunx`.
-  Show a custom `[tool.<name>] program = ...` for a tool Box has no pack for.
 - [ ] **13 — Local stdio MCP server**
   06 used a remote HTTP server; this one runs a local stdio MCP server
   inside the box with its own filesystem grants and call caps.
