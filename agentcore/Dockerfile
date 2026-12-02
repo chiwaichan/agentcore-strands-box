@@ -35,6 +35,8 @@ RUN mkdir -p /home/agent/workspace
 
 # The HTTP server AgentCore calls.
 COPY --chown=agent:agent app.py /home/agent/app.py
+# Agent-side MCP config for the Gateway (A6); passed via --mcp-config.
+COPY --chown=agent:agent gw-mcp.json /home/agent/workspace/gw-mcp.json
 
 EXPOSE 8080
 ENTRYPOINT ["python3", "/home/agent/app.py"]

@@ -6,13 +6,14 @@ set -e
 
 #   ./agentcore/invoke.sh --session my-chat-1 "remember X"
 #   ./agentcore/invoke.sh --session my-chat-1 --continue "what was X?"
-STREAM=false; CONT=false; SESSION=""; USER_ID=""
+STREAM=false; CONT=false; SESSION=""; USER_ID=""; GATEWAY=false
 while :; do
   case "$1" in
     --stream)   STREAM=true; shift ;;
     --continue) CONT=true; shift ;;
     --session)  SESSION="$2"; shift 2 ;;
     --user)     USER_ID="$2"; shift 2 ;;
+    --gateway)  GATEWAY=true; shift ;;
     *) break ;;
   esac
 done
@@ -37,7 +38,7 @@ fi
 aws bedrock-agentcore invoke-agent-runtime --region "$REGION" \
   --cli-binary-format raw-in-base64-out \
   --agent-runtime-arn "$ARN" $SESSION_ARGS \
-  --payload "$(printf '{"prompt": %s, "stream": %s, "continue": %s, "user_id": "%s"}' "$(printf '%s' "$PROMPT" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')" "$STREAM" "$CONT" "$USER_ID")" \
+  --payload "$(printf '{"prompt": %s, "stream": %s, "continue": %s, "user_id": "%s", "gateway": %s}' "$(printf '%s' "$PROMPT" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')" "$STREAM" "$CONT" "$USER_ID" "$GATEWAY")" \
   "$OUT" >/dev/null
 
 cat "$OUT"; echo

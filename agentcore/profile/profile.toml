@@ -22,6 +22,18 @@ destinations = ["strandsagents.com"]
 destinations = ["postman-echo.com"]
 secret.ref = "env://DEMO_API_KEY"
 
+# A6: AgentCore Gateway as an MCP server. Box SigV4-signs each MCP call
+# with the runtime's execution role. The service can't be derived from
+# the host, so the backend row states the signing scope explicitly.
+[egress.gateway]
+destinations = ["box-gw-diuavbtnyq.gateway.bedrock-agentcore.us-west-2.amazonaws.com"]
+
+[[egress.gateway.backends]]
+url = "https://box-gw-diuavbtnyq.gateway.bedrock-agentcore.us-west-2.amazonaws.com"
+auth.ref = "aws://"
+auth.aws.region = "us-west-2"
+auth.aws.service = "bedrock-agentcore"
+
 [options]
 claude.host = "bedrock"
 bedrock.sign-in = "aws"

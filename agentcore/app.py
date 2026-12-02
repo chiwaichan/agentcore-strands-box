@@ -43,7 +43,8 @@ def fetch_identity_key(user_id):  # -> str or None (py3.9 in the image)
         return None
 
 
-def run_in_box(prompt: str, continue_conv: bool = False, user_id: str = "") -> dict:
+def run_in_box(prompt: str, continue_conv: bool = False, user_id: str = "",
+               use_gateway: bool = False) -> dict:
     """Run one Claude Code turn inside a box and return its output."""
     cmd = [
         "box", "run", "claude", "--no-banner",
@@ -53,6 +54,8 @@ def run_in_box(prompt: str, continue_conv: bool = False, user_id: str = "") -> d
         # Same AgentCore session -> same microVM -> the box's storage
         # still holds the conversation; --continue resumes it.
         cmd.append("--continue")
+    if use_gateway:
+        cmd += ["--mcp-config", "gw-mcp.json", "--strict-mcp-config"]
     env = dict(os.environ)
     # The credentialed route needs its variable to exist; a placeholder
     # keeps keyless invocations working.
@@ -174,6 +177,7 @@ class Handler(BaseHTTPRequestHandler):
                 prompt,
                 bool(payload.get("continue")),
                 str(payload.get("user_id") or ""),
+                bool(payload.get("gateway")),
             )
             emit_audit()
             self._send(200, result)

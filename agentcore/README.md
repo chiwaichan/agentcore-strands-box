@@ -112,6 +112,33 @@ Setup once:
 plus `bedrock-agentcore:GetWorkloadAccessTokenForUserId` /
 `GetResourceApiKey` and `secretsmanager:GetSecretValue` on the execution role.
 
+## Gateway as the MCP server (A6)
+
+AgentCore Gateway turns a Lambda into MCP tools; the box signs each MCP
+call with the execution role (IAM inbound auth — no OAuth to manage):
+
+```sh
+./agentcore/invoke.sh --gateway "use add-tool___add_numbers with a=17 b=25"
+#   -> 42     (proven live, locally and from inside the runtime)
+```
+
+Setup once: a Lambda (`box-gw-add`), a gateway role that may invoke it,
+`create-gateway --authorizer-type AWS_IAM --protocol-type MCP`, and a
+lambda target with an inline tool schema. The execution role gets
+`bedrock-agentcore:InvokeGateway`.
+
+The Box trick worth knowing: Box refuses to SigV4-sign for a host whose
+service it can't derive ("refusing to sign with a guessed scope"). A
+backend row states the scope explicitly:
+
+```toml
+[[egress.gateway.backends]]
+url = "https://<gateway-id>.gateway.bedrock-agentcore.us-west-2.amazonaws.com"
+auth.ref = "aws://"
+auth.aws.region = "us-west-2"
+auth.aws.service = "bedrock-agentcore"
+```
+
 ## Audit in CloudWatch
 
 After every invocation, `app.py` prints the box's full decision history,

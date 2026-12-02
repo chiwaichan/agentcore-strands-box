@@ -131,9 +131,11 @@ one local concept into the runtime.
   credentialed route. Proven live: agent env shows a stand-in, and Box
   even redacts the real key from the echoed response ([REDACTED]).
   Found: container py3.9 rejects `str | None` annotations.
-- [ ] **A6 — AgentCore Gateway as the MCP server**
-  Point example 06's pattern at an AgentCore Gateway endpoint: Gateway
-  turns APIs into MCP tools, Box caps and audits the calls.
+- [x] **A6 — AgentCore Gateway as the MCP server** (`agentcore/`)
+  Lambda → Gateway (AWS_IAM auth, MCP protocol) → box-signed MCP calls.
+  Proven live locally AND from inside the runtime: add_numbers(17,25)=42.
+  Learned: Box won't guess a SigV4 scope — a [[egress.*.backends]] row
+  with auth.aws.service/region makes gateway hosts signable.
 - [ ] **A7 — Async / long-running task**
   A multi-minute coding task (clone, edit, test) using AgentCore's async
   task handling, with budgets (05) keeping it bounded.

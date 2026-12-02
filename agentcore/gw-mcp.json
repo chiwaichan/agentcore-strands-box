@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gateway": {
+      "type": "http",
+      "url": "https://box-gw-diuavbtnyq.gateway.bedrock-agentcore.us-west-2.amazonaws.com/mcp"
+    }
+  }
+}
