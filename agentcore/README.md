@@ -84,6 +84,22 @@ One invocation, four checks, from inside the deployed runtime:
 
 Same `.dw` rules as the local examples, enforced in the cloud.
 
+## Audit in CloudWatch
+
+After every invocation, `app.py` prints the box's full decision history,
+one line per decision, prefixed `BOX-AUDIT`. Find denials in the runtime's
+log group (`/aws/bedrock-agentcore/runtimes/<id>-DEFAULT`):
+
+```sh
+aws logs tail <log-group> --since 1h | grep 'BOX-AUDIT' | grep deny
+```
+
+Proven live — the denied curl from the guardrail test shows up as:
+
+```text
+BOX-AUDIT b-d517d4c9… deny  net:connect  example.com:443  <default-deny>  no permit matched
+```
+
 ## Fixes that got it running (Dec 2026)
 
 - AL2023 base image now ships `coreutils-single`; installing `coreutils`

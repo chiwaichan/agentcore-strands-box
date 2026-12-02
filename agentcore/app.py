@@ -44,6 +44,34 @@ def run_in_box(prompt: str, continue_conv: bool = False) -> dict:
     return {"result": proc.stdout[-4000:]}
 
 
+def emit_audit() -> None:
+    """Print the latest box run's policy decisions to stdout -> CloudWatch.
+
+    Every line is prefixed BOX-AUDIT so a CloudWatch Logs filter like
+    { $.message = "BOX-AUDIT*" } or the console search `BOX-AUDIT deny`
+    finds each allow/deny with its rule name.
+    """
+    try:
+        runs = subprocess.run(
+            ["box", "runs", "list"], capture_output=True, text=True, timeout=30,
+        )
+        box_id = next(
+            (f for line in runs.stdout.splitlines() for f in line.split()
+             if f.startswith("b-")),
+            None,
+        )
+        if not box_id:
+            return
+        hist = subprocess.run(
+            ["box", "runs", "history", box_id],
+            capture_output=True, text=True, timeout=30,
+        )
+        for line in hist.stdout.splitlines():
+            print(f"BOX-AUDIT {box_id} {line}", flush=True)
+    except Exception:  # noqa: BLE001 - auditing must never fail the request
+        traceback.print_exc()
+
+
 def stream_from_box(prompt: str, wfile) -> None:
     """Stream Claude Code's stream-json lines as server-sent events."""
     cmd = [
@@ -102,8 +130,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Cache-Control", "no-cache")
                 self.end_headers()
                 stream_from_box(prompt, self.wfile)
+                emit_audit()
                 return
-            self._send(200, run_in_box(prompt, bool(payload.get("continue"))))
+            result = run_in_box(prompt, bool(payload.get("continue")))
+            emit_audit()
+            self._send(200, result)
         except subprocess.TimeoutExpired:
             self._send(504, {"error": "box run timed out"})
         except Exception as exc:  # noqa: BLE001 - report any failure to the caller

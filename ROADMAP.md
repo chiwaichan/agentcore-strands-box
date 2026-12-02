@@ -121,9 +121,10 @@ one local concept into the runtime.
 - [x] **A3 — Sessions** (`agentcore/invoke.sh --session … --continue`)
   Proven live: codeword remembered across two invokes in one session,
   absent in a different session (separate microVM).
-- [ ] **A4 — Audit to CloudWatch**
-  After each invocation, emit `box runs history` as structured logs /
-  OTEL spans so every allow/deny is visible in the AWS console.
+- [x] **A4 — Audit to CloudWatch** (`agentcore/app.py` emit_audit)
+  Every allow/deny printed as BOX-AUDIT lines after each invocation.
+  Proven live: the example.com deny is searchable in the runtime's
+  CloudWatch log group.
 - [ ] **A5 — AgentCore Identity for credentials**
   Replace env-var tokens with AgentCore Identity-vended credentials
   feeding a Box credentialed route — keys stay outside the box *and*
