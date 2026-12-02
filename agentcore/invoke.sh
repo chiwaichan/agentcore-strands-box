@@ -6,13 +6,12 @@ set -e
 
 #   ./agentcore/invoke.sh --session my-chat-1 "remember X"
 #   ./agentcore/invoke.sh --session my-chat-1 --continue "what was X?"
-STREAM=false; CONT=false; SESSION=""; USER_ID=""; GATEWAY=false; ASYNC=false; TASK=""
+STREAM=false; CONT=false; SESSION=""; GATEWAY=false; ASYNC=false; TASK=""
 while :; do
   case "$1" in
     --stream)   STREAM=true; shift ;;
     --continue) CONT=true; shift ;;
     --session)  SESSION="$2"; shift 2 ;;
-    --user)     USER_ID="$2"; shift 2 ;;
     --gateway)  GATEWAY=true; shift ;;
     --async)    ASYNC=true; shift ;;
     --task)     TASK="$2"; shift 2 ;;   # poll: needs the same --session
@@ -41,7 +40,7 @@ fi
 aws bedrock-agentcore invoke-agent-runtime --region "$REGION" \
   --cli-binary-format raw-in-base64-out \
   --agent-runtime-arn "$ARN" $SESSION_ARGS \
-  --payload "$(printf '{"prompt": %s, "stream": %s, "continue": %s, "user_id": "%s", "gateway": %s, "async": %s, "task": "%s"}' "$(printf '%s' "$PROMPT" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')" "$STREAM" "$CONT" "$USER_ID" "$GATEWAY" "$ASYNC" "$TASK")" \
+  --payload "$(printf '{"prompt": %s, "stream": %s, "continue": %s, "gateway": %s, "async": %s, "task": "%s"}' "$(printf '%s' "$PROMPT" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')" "$STREAM" "$CONT" "$GATEWAY" "$ASYNC" "$TASK")" \
   "$OUT" >/dev/null
 
 cat "$OUT"; echo

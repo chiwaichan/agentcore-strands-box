@@ -123,12 +123,13 @@ Each item carries one local concept into the runtime.
   Every allow/deny printed as BOX-AUDIT lines after each invocation.
   Proven live: the example.com deny is searchable in the runtime's
   CloudWatch log group.
-- [x] **A5 — AgentCore Identity for credentials** (`agentcore/`)
-  Key vaulted in an Identity api-key provider; app.py fetches it per
-  request (workload token → GetResourceApiKey) and feeds a Box
-  credentialed route. Proven live: agent env shows a stand-in, and Box
-  even redacts the real key from the echoed response ([REDACTED]).
-  Found: container py3.9 rejects `str | None` annotations.
+- [x] **A5 — AgentCore Identity for credentials** — built, proven, then
+  **removed by choice**: Identity's api-key provider stores its key in
+  Secrets Manager, which this account doesn't want to use. It WAS proven
+  live first (agent env showed a stand-in; Box redacted the real key
+  even from the echoed response). The pattern lives in git history
+  (commit 4b6170f) if ever wanted again. All AWS pieces decommissioned.
+  Found along the way: container py3.9 rejects `str | None` annotations.
 - [x] **A6 — AgentCore Gateway as the MCP server** (`agentcore/`)
   Lambda → Gateway (AWS_IAM auth, MCP protocol) → box-signed MCP calls.
   Proven live locally AND from inside the runtime: add_numbers(17,25)=42.

@@ -15,13 +15,6 @@ deny = [{ path = "${{ workspace }}/secrets", optional = true }]
 [egress.strands-docs]
 destinations = ["strandsagents.com"]
 
-# A5: a key vaulted in AgentCore Identity. app.py fetches it per request
-# and sets DEMO_API_KEY for the box; the agent sees only a stand-in, and
-# the box injects the real value on requests to this one host.
-[egress.echo]
-destinations = ["postman-echo.com"]
-secret.ref = "env://DEMO_API_KEY"
-
 # A6: AgentCore Gateway as an MCP server. Box SigV4-signs each MCP call
 # with the runtime's execution role. The service can't be derived from
 # the host, so the backend row states the signing scope explicitly.
