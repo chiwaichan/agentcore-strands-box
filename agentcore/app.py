@@ -16,12 +16,16 @@ WORKSPACE = "/home/agent/workspace"
 TIMEOUT_SECONDS = 600
 
 
-def run_in_box(prompt: str) -> dict:
+def run_in_box(prompt: str, continue_conv: bool = False) -> dict:
     """Run one Claude Code turn inside a box and return its output."""
     cmd = [
         "box", "run", "claude", "--no-banner",
         "--", "-p", prompt, "--output-format", "json",
     ]
+    if continue_conv:
+        # Same AgentCore session -> same microVM -> the box's storage
+        # still holds the conversation; --continue resumes it.
+        cmd.append("--continue")
     proc = subprocess.run(
         cmd,
         cwd=WORKSPACE,
@@ -99,7 +103,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 stream_from_box(prompt, self.wfile)
                 return
-            self._send(200, run_in_box(prompt))
+            self._send(200, run_in_box(prompt, bool(payload.get("continue"))))
         except subprocess.TimeoutExpired:
             self._send(504, {"error": "box run timed out"})
         except Exception as exc:  # noqa: BLE001 - report any failure to the caller

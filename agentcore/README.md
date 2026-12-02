@@ -55,6 +55,22 @@ Streaming proven live: `--stream` returned 30+ `data:` events for a
 short prompt — Claude Code's `stream-json` lines forwarded as SSE
 through `/invocations` (`{"stream": true}` in the payload).
 
+## Sessions
+
+```sh
+./agentcore/invoke.sh --session chat-a "Remember: the codeword is tui."
+./agentcore/invoke.sh --session chat-a --continue "What is the codeword?"
+#   -> tui
+./agentcore/invoke.sh --session chat-b --continue "What is the codeword?"
+#   -> NONE (different session, different microVM, no shared state)
+```
+
+All three lines ran live as shown. Same `--session` → AgentCore routes
+to the same microVM, where the box's storage still holds the
+conversation; `--continue` resumes it. Sessions end after ~15 min idle —
+state inside the microVM is gone then (durable state belongs in
+AgentCore Memory or your own store).
+
 ## Proven live in the microVM (2 Dec 2026)
 
 One invocation, four checks, from inside the deployed runtime:

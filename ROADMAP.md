@@ -118,9 +118,9 @@ one local concept into the runtime.
   forwarded as SSE. Proven live: 30+ events per short prompt via
   `invoke.sh --stream`. Server is now ThreadingHTTPServer so pings
   answer during long invocations.
-- [ ] **A3 — Sessions**
-  Use `runtimeSessionId` so one box/conversation persists across invokes
-  within a session's microVM; show Box storage carrying agent state.
+- [x] **A3 — Sessions** (`agentcore/invoke.sh --session … --continue`)
+  Proven live: codeword remembered across two invokes in one session,
+  absent in a different session (separate microVM).
 - [ ] **A4 — Audit to CloudWatch**
   After each invocation, emit `box runs history` as structured logs /
   OTEL spans so every allow/deny is visible in the AWS console.
