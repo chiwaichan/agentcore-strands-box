@@ -81,6 +81,11 @@ Last updated: 1 December 2026 (Box 0.3.3).
   contain_egress=false on git proven live: the fetch worked AND the
   audit recorded zero github rows — the trade is the record. file-watching
   name-disclosure documented.
+- [x] **19 — Incoming storage mounts** (`examples/19-storage-mounts`)
+  receive_mounts with when="linux" guard; proven live on macOS that the
+  guarded profile still runs (BOX-OK). The Linux mount exercise waits
+  for the AgentCore container (A-series). Syntax trap found: filesystem
+  entries condition with { path, when }, not { value, when }.
 
 ## Done — AgentCore
 
@@ -93,9 +98,6 @@ Last updated: 1 December 2026 (Box 0.3.3).
 Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
 and the profile reference). Numbering continues from 08.
 
-- [ ] **19 — Incoming storage mounts (Linux only)**
-  `filesystem.receive_mounts` with `when = "linux"` — mounting prepared
-  data into the box; pairs naturally with the AgentCore container.
 - [ ] **20 — Full git workflow under guardrails**
   Combines 04 + 07 + 12: boxed agent clones, branches, commits, and pushes
   via `gh` with a credentialed route and test-before-push guard — the

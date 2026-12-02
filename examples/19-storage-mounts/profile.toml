@@ -1,0 +1,35 @@
+# Incoming storage mounts (Linux only): let the agent see data a TRUSTED
+# host process mounts into a directory while the box runs — shared
+# datasets, build caches, EFS/S3 mounts in a container.
+# On macOS the setting is refused outright (even as []), so it is guarded
+# with when = "linux"; the same file works on both OSes.
+# Run (works on both; the mount part is live only on Linux):
+#   ./install-profiles.sh && box run mounts
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "mounts"
+
+[project]
+access = "write"
+
+[agent.filesystem]
+# The selected directory needs whole-directory read/write, and the exec
+# entry must name EXACTLY the selected directory (a covering parent is
+# not enough for exec). The directory must already exist on the host,
+# absolute, no wildcards, no overlaps with denied paths or Box state.
+read = [{ path = "/mnt/data", when = "linux" }]
+write = [{ path = "/mnt/data", when = "linux" }]
+exec = [{ path = "/mnt/data", when = "linux" }]
+receive_mounts = { value = ["/mnt/data"], when = "linux" }
+
+[options]
+claude.host = "bedrock"
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
