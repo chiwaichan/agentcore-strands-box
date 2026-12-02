@@ -1,0 +1,20 @@
+# Claude Code talking to the Anthropic API directly (no Bedrock).
+# Your ANTHROPIC_API_KEY stays outside the box: the agent sees a stand-in
+# that starts with sk-ant-, and the box puts the real key on each request
+# to api.anthropic.com only.
+#   export ANTHROPIC_API_KEY=sk-ant-...
+#   ./install-profiles.sh && box run anthropic-api
+packs = ["@box/claude", "@box/anthropic", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "anthropic-api"
+
+[project]
+access = "write"
+
+[options]
+claude.host = "anthropic"
+agent.skip-permissions = "true"
+claude.import-mcp = "false"
+claude.import-hooks = "false"

@@ -22,7 +22,7 @@ for dir in "$HERE"/examples/*/ "$HERE"/examples/*/*/; do
   # The box needs Claude Code's native build. If one is installed, pin it,
   # so a Homebrew/npm claude on PATH doesn't shadow it.
   if [ -x "$HOME/.local/bin/claude" ]; then
-    perl -i -pe "s|^claude\.host = \"bedrock\"\$|claude.host = \"bedrock\"\nclaude.path = \"$HOME/.local/bin/claude\"|" \
+    perl -i -pe "s|^claude\.host = \"(bedrock\|anthropic)\"\$|claude.host = \"\$1\"\nclaude.path = \"$HOME/.local/bin/claude\"|" \
       "$BOX_PROFILES/$name/profile.toml"
   fi
   # Program paths must be absolute: expand a leading ~ in any *.path option.

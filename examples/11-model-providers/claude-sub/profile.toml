@@ -1,0 +1,21 @@
+# Claude Code on a claude.ai subscription (Pro/Max), no API key.
+# Make a long-lived token on the host once:  claude setup-token
+#   export CLAUDE_CODE_OAUTH_TOKEN=sk-ant-oat01-...
+#   ./install-profiles.sh && box run claude-sub
+# The agent sees a stand-in (sk-ant-oat01-...); the box adds the real token
+# to every api.anthropic.com request (inject = "always": Claude Code calls
+# a few paths with no token, and the pack covers them this way).
+packs = ["@box/claude", "@box/claude-subscription", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "claude-sub"
+
+[project]
+access = "write"
+
+[options]
+claude.host = "anthropic"
+agent.skip-permissions = "true"
+claude.import-mcp = "false"
+claude.import-hooks = "false"

@@ -1,0 +1,21 @@
+# Codex talking to the OpenAI API. OPENAI_API_KEY stays outside the box;
+# the agent sees a stand-in starting with sk-, the box adds the real key
+# as `Authorization: Bearer` on requests to api.openai.com only.
+#   export OPENAI_API_KEY=sk-...
+#   ./install-profiles.sh && box run codex-openai -- exec "say hi"
+packs = ["@box/codex", "@box/openai", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "codex-openai"
+
+[project]
+access = "write"
+
+[options]
+codex.host = "openai"
+# Native binary, as in example 10.
+codex.path = "~/.local/bin/codex"
+agent.skip-permissions = "true"
+codex.import-mcp = "false"
+codex.import-hooks = "false"

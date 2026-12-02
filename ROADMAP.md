@@ -38,6 +38,12 @@ Last updated: 1 December 2026 (Box 0.3.3).
   refuses `wire_api = "chat"`. `kiro-box` authored, needs kiro-cli + its
   interactive login to run. Learned: codex.host "amazon-bedrock" needs
   @box/bedrock-mantle; "amazon-bedrock-runtime" needs @box/bedrock.
+- [x] **11 — Other model providers** (`examples/11-model-providers`)
+  anthropic-api, claude-sub, codex-openai profiles; secret.ref /
+  secret.header / phantom_prefix / inject explained. Route proven live
+  with a fake key: box injected it, Anthropic answered "Invalid API key",
+  permits visible in history. Real-key runs need keys this machine
+  doesn't hold.
 
 ## Done — AgentCore
 
@@ -50,10 +56,6 @@ Last updated: 1 December 2026 (Box 0.3.3).
 Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
 and the profile reference). Numbering continues from 08.
 
-- [ ] **11 — Other model providers**
-  The packs folder has `anthropic` (direct API key), `claude-subscription`
-  (Max/Pro login), `openai`, and `bedrock-mantle`. One profile per provider;
-  shows `secret.header` and `secret.phantom_prefix` for API-key routes.
 - [ ] **12 — Tool packs**
   Add tools under policy: `gh`, `go`, `cargo`, `uv`/`uvx`, `rg`, `bunx`.
   Show a custom `[tool.<name>] program = ...` for a tool Box has no pack for.
