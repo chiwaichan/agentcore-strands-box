@@ -1,0 +1,46 @@
+# A LOCAL stdio MCP server, running inside the box under policy.
+# Example 06 used a remote HTTP server; this one is a program the box
+# starts itself (via npx), with its calls capped.
+# Run from the project folder:
+#   cp examples/13-local-mcp/mcp.json .mcp.json
+#   ./install-profiles.sh && box run local-mcp
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm", "@box/npx", "@box/uvx"]
+policies = ["policy.dw", "mcp-rules.dw"]
+
+[profile]
+name = "local-mcp"
+
+[project]
+access = "write"
+
+[options]
+claude.host = "bedrock"
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+# Host MCP import stays off; the server is declared explicitly below.
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+# npx resolves the package on every server start; give it more than
+# Claude Code's default 30s MCP startup timeout.
+MCP_TIMEOUT = "120000"
+
+# The reference MCP test server (echo, add, …), installed on the host:
+#   npm i -g @modelcontextprotocol/server-everything
+# A local stdio server must be a program the box CANNOT write: the global
+# npm bin qualifies; a script inside the (writable) project is refused.
+# Box writes the server's spawn and call permits itself. The agent-side
+# entry (mcp.json -> .mcp.json) must name the same command.
+# (npx -y <pkg> also works as the command but resolves the package on
+# every start — in testing it blew past even a 120s MCP_TIMEOUT.)
+[mcp.everything]
+type = "stdio"
+command = ["mcp-server-everything"]
+
+# A second local server, launched through uvx (Python). uvx is a supported
+# launcher: Box gives it PyPI access and a persistent cache of its own.
+[mcp.time]
+type = "stdio"
+command = ["uvx", "mcp-server-time"]

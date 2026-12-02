@@ -48,6 +48,15 @@ Last updated: 1 December 2026 (Box 0.3.3).
   toolbox profile: @box/gh + @box/uv packs, custom `[tool.jq]` with
   `program = "jq"`. Proven live: uv 0.9.9, gh 2.83.1, and a jq filter
   all ran boxed in one headless prompt.
+- [x] **13 — Local stdio MCP servers** (`examples/13-local-mcp`)
+  Two launcher styles (host-installed bin, uvx) with generated spawn/call
+  permits and a 10/hour cap. Live finding: servers SPAWN under the box,
+  but Box 0.3.3's stdio handshake never completes with Claude Code
+  2.1.331 (both Node and Python servers; both fine outside the box;
+  remote HTTP MCP fine inside). Re-test each Box release. Bonus: example
+  06's HTTP server answered a real tool call live during the comparison.
+  Also learned: project .mcp.json sits behind a trust dialog headless
+  runs can't answer — use `--mcp-config <file> --strict-mcp-config`.
 
 ## Done — AgentCore
 
@@ -60,9 +69,6 @@ Last updated: 1 December 2026 (Box 0.3.3).
 Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
 and the profile reference). Numbering continues from 08.
 
-- [ ] **13 — Local stdio MCP server**
-  06 used a remote HTTP server; this one runs a local stdio MCP server
-  inside the box with its own filesystem grants and call caps.
 - [ ] **14 — Conditions and per-OS profiles**
   `when = "linux"` / `when = "macos"` on values and routes; one profile
   that resolves differently on Mac vs the Linux container.

@@ -1,0 +1,14 @@
+// Cap the local server: at most 10 responses from `everything` per hour.
+@id("local_mcp_rate_limit")
+@description("At most 10 everything MCP responses in one hour.")
+forbid (principal, action == Box::Action::"mcp:call", resource)
+when { context.input.server == "everything" }
+when temporal {
+  exists (total: Long). (
+    (count for (t: Timepoint). where (
+      formerly within 1h (
+        Box::Action::"mcp:call"::response{ input.server: "everything" } && tp(t)
+      )
+    )) == total && total >= 10
+  )
+};

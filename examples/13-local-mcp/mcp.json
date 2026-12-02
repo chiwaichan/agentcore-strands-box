@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "everything": {
+      "command": "mcp-server-everything"
+    },
+    "time": {
+      "command": "uvx",
+      "args": ["mcp-server-time"]
+    }
+  }
+}
