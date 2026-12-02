@@ -77,6 +77,10 @@ Last updated: 1 December 2026 (Box 0.3.3).
   FAILS CLOSED on an unqualified host (this Mac is macOS 26; the feature
   needs macOS 27+ with an entitled build): the run refuses to start
   rather than drop the checks. Re-run when macOS/Box qualify.
+- [x] **18 — Escape hatches as warnings** (`examples/18-escape-hatches`)
+  contain_egress=false on git proven live: the fetch worked AND the
+  audit recorded zero github rows — the trade is the record. file-watching
+  name-disclosure documented.
 
 ## Done — AgentCore
 
@@ -89,9 +93,6 @@ Last updated: 1 December 2026 (Box 0.3.3).
 Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
 and the profile reference). Numbering continues from 08.
 
-- [ ] **18 — Escape hatches, documented as warnings**
-  `contain_egress = false` and `file-watching`: what they open up, why the
-  default refuses them, when (rarely) they're justified.
 - [ ] **19 — Incoming storage mounts (Linux only)**
   `filesystem.receive_mounts` with `when = "linux"` — mounting prepared
   data into the box; pairs naturally with the AgentCore container.

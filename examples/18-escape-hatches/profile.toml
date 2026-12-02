@@ -1,0 +1,42 @@
+# ESCAPE HATCHES — read the README before copying anything here.
+# Two settings that trade away box guarantees, shown so you can recognise
+# them in a profile review:
+#   1. [tool.<name>.network] contain_egress = false
+#   2. file-watching = true
+# Run from the project folder:
+#   ./install-profiles.sh && box run escape-hatches
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "escape-hatches"
+
+[project]
+access = "write"
+
+# HATCH 1: git (and programs it starts) connect DIRECTLY — outside the
+# gateway, outside policy, with no gateway credential. For a client whose
+# protocol the gateway cannot carry. Only a profile may write this key
+# (any pack holding [network] is refused), and never put it on a general
+# client (curl) or an interpreter (node, python) — that would hand the
+# whole network to anything they run.
+# Even with it, @box/git still rewrites GitHub SSH remotes to HTTPS and
+# grants nothing in ~/.ssh — the hatch is not an SSH enabler.
+[tool.git.network]
+contain_egress = false
+
+# HATCH 2: let the agent watch files via macOS FSEvents. Watching also
+# DISCLOSES THE NAMES of files it cannot read. Off unless a dev server
+# truly needs it; [tool.<name>] and stdio [mcp.<name>] take it too.
+[agent]
+file-watching = true
+
+[options]
+claude.host = "bedrock"
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"

@@ -43,6 +43,7 @@ box run net-scoped
 | 15 | [examples/15-egress-advanced](examples/15-egress-advanced) | Wildcard subdomains, ports as identity |
 | 16 | [examples/16-storage-sessions](examples/16-storage-sessions) | Storage, sessions, selective copies, reset |
 | 17 | [examples/17-native-fs-policy](examples/17-native-fs-policy) | Experimental kernel-level file checks (fails closed) |
+| 18 | [examples/18-escape-hatches](examples/18-escape-hatches) | contain_egress and file-watching: what they cost |
 | ☁️ | [agentcore](agentcore) | The same box, deployed inside AgentCore Runtime |
 
 Each folder has its own README with copy-paste commands.
