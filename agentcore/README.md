@@ -19,7 +19,8 @@ Why both?
 | `Dockerfile` | ARM64 image: Box + native Claude Code + the profile |
 | `app.py` | Tiny HTTP server AgentCore calls (`/invocations`, `/ping`) |
 | `profile/profile.toml` | The Box profile baked into the image |
-| `profile/policy.dw` | Scoped policy: model + named hosts only |
+| `profile/policy.dw` | Scoped policy: model + named hosts only, write budget |
+| `profile/guards.dw` | Command guards: no `rm`, no `git commit --amend` |
 | `deploy.sh` | Build (CodeBuild via ECR), create the runtime — uses the `dev-admin` AWS profile |
 | `invoke.sh` | Send a prompt to the deployed runtime |
 
@@ -46,6 +47,27 @@ export AWS_PROFILE=dev-admin
 export AWS_PROFILE=dev-admin
 ./agentcore/invoke.sh "List the files in your project and say hi"
 ```
+
+## Proven live in the microVM (2 Dec 2026)
+
+One invocation, four checks, from inside the deployed runtime:
+
+| Command | Result |
+| --- | --- |
+| `curl https://strandsagents.com` | `200 OK` — the one routed docs host |
+| `curl https://example.com` | denied — default-deny network |
+| `rm /tmp/x` | denied — `/tmp` outside grants, and `no_rm` |
+| `git commit --amend` | denied — `no_amend` guard |
+
+Same `.dw` rules as the local examples, enforced in the cloud.
+
+## Fixes that got it running (Dec 2026)
+
+- AL2023 base image now ships `coreutils-single`; installing `coreutils`
+  conflicts. Dropped it from the Dockerfile.
+- `invoke.sh` needs `--cli-binary-format raw-in-base64-out`, or the CLI
+  base64-mangles the JSON payload (runtime saw bytes, answered 500).
+- `app.py` now prints tracebacks to stderr → CloudWatch.
 
 ## Notes
 

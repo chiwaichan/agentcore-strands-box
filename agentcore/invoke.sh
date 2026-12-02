@@ -15,6 +15,7 @@ ARN=$(aws bedrock-agentcore-control list-agent-runtimes --region "$REGION" \
 
 OUT=$(mktemp)
 aws bedrock-agentcore invoke-agent-runtime --region "$REGION" \
+  --cli-binary-format raw-in-base64-out \
   --agent-runtime-arn "$ARN" \
   --payload "$(printf '{"prompt": %s}' "$(printf '%s' "$PROMPT" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')")" \
   "$OUT" >/dev/null

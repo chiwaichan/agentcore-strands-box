@@ -4,7 +4,9 @@ FROM --platform=linux/arm64 public.ecr.aws/amazonlinux/amazonlinux:2023
 
 # Box on Linux needs: glibc 2.34+ (AL2023 has it), libgcc, python3,
 # curl, and GNU utilities.
-RUN dnf install -y libgcc python3 tar gzip gawk sed grep coreutils \
+# No `coreutils` here: AL2023 ships coreutils-single, which provides it
+# and conflicts with the full package.
+RUN dnf install -y libgcc python3 tar gzip gawk sed grep \
         diffutils findutils git shadow-utils util-linux && \
     dnf clean all
 

@@ -1,10 +1,19 @@
 # Box profile baked into the AgentCore container image.
 # Headless: permission prompts off — the box's policy is the guardrail.
 packs = ["@box/claude", "@box/bedrock", "@box/git"]
-policies = ["policy.dw"]
+policies = ["policy.dw", "guards.dw"]
 
 [project]
 access = "write"
+
+# A folder NO process in the box can reach, even in the cloud (ex 03).
+[filesystem]
+deny = [{ path = "${{ workspace }}/secrets", optional = true }]
+
+# One docs host the agent may reach besides Bedrock (ex 02). Everything
+# else on the network stays default-deny — proven from inside the microVM.
+[egress.strands-docs]
+destinations = ["strandsagents.com"]
 
 [options]
 claude.host = "bedrock"

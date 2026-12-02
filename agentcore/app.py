@@ -7,6 +7,7 @@ AgentCore contract:
 
 import json
 import subprocess
+import traceback
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 WORKSPACE = "/home/agent/workspace"
@@ -67,6 +68,7 @@ class Handler(BaseHTTPRequestHandler):
         except subprocess.TimeoutExpired:
             self._send(504, {"error": "box run timed out"})
         except Exception as exc:  # noqa: BLE001 - report any failure to the caller
+            traceback.print_exc()  # goes to stderr -> CloudWatch
             self._send(500, {"error": str(exc)})
 
 

@@ -1,0 +1,17 @@
+// Command guards for the cloud box (from examples 03 and 04).
+
+// `rm` is refused, under every alias and path.
+@id("no_rm")
+@description("No rm in this box.")
+forbid (principal, action == Box::Action::"shell:spawn", resource)
+when { context.input.program == "rm" };
+
+// `git commit --amend` is never allowed: history stays append-only.
+@id("no_amend")
+@description("No git commit --amend in this box.")
+forbid (principal, action == Box::Action::"shell:spawn", resource)
+when {
+  context.input.program == "git" &&
+  context.input has arg1 && context.input.arg1 == "commit" &&
+  context.input has arg2 && context.input.arg2 == "--amend"
+};

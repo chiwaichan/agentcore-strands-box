@@ -108,9 +108,11 @@ and the profile reference). Numbering continues from 08.
 The cloud side currently proves only "it runs". Each item below carries
 one local concept into the runtime.
 
-- [ ] **A1 — Guardrailed runtime**
-  Ship the policies from 02–05 into the container profile, then prove a
-  deny from inside AgentCore (e.g. `curl example.com` refused in the microVM).
+- [x] **A1 — Guardrailed runtime** (`agentcore/`)
+  Guards shipped (deny folder, no_rm, no_amend, docs route) and proven
+  live INSIDE the microVM: strandsagents.com 200, example.com denied,
+  rm denied, --amend denied. Fixed along the way: coreutils conflict in
+  AL2023, invoke.sh payload base64 mangling, tracebacks to CloudWatch.
 - [ ] **A2 — Streaming responses**
   Stream Claude Code output token-by-token through `/invocations`
   instead of returning one blob.
