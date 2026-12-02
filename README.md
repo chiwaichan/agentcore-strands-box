@@ -42,6 +42,7 @@ box run net-scoped
 | 14 | [examples/14-conditions](examples/14-conditions) | One profile, per-OS routes and values |
 | 15 | [examples/15-egress-advanced](examples/15-egress-advanced) | Wildcard subdomains, ports as identity |
 | 16 | [examples/16-storage-sessions](examples/16-storage-sessions) | Storage, sessions, selective copies, reset |
+| 17 | [examples/17-native-fs-policy](examples/17-native-fs-policy) | Experimental kernel-level file checks (fails closed) |
 | ☁️ | [agentcore](agentcore) | The same box, deployed inside AgentCore Runtime |
 
 Each folder has its own README with copy-paste commands.

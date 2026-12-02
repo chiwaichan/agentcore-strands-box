@@ -1,0 +1,39 @@
+# EXPERIMENTAL: native filesystem policy checks.
+# Normally Box decides file operations for its SHELL and hosted tools;
+# this feature adds kernel-level checks (Endpoint Security on macOS,
+# seccomp + BPF LSM on Linux ARM64) on files that processes touch
+# DIRECTLY — not through the box's shell.
+# Requirements (Box 0.3.3): macOS 27+ with an entitled binary, or Linux
+# ARM64 with CAP_BPF/CAP_PERFMON. See the README for what happens when
+# the host doesn't qualify.
+#   ./install-profiles.sh && box run native-fs
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "native-fs"
+
+[project]
+access = "write"
+
+# The global selection. Only profile.toml may hold this table (a pack
+# that writes it is rejected). `true`/`false` are bare booleans.
+[experimental-features]
+native-filesystem-policy = true
+
+# Per-process opt-out: the agent skips native checks while tools and
+# local MCP servers keep them. (A local MCP server started by a launcher
+# pack like @box/npx NEEDS this opt-out in its [mcp.<name>] table — the
+# policy can't tell it from the agent.)
+[agent]
+native-filesystem-policy = false
+
+[options]
+claude.host = "bedrock"
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"

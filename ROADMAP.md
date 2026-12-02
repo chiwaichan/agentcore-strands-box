@@ -72,6 +72,11 @@ Last updated: 1 December 2026 (Box 0.3.3).
   directory, a keep-selected single-key settings copy, conversation
   continuity via `-- --continue`, and `box profile reset --no-ask`
   wiping storage.
+- [x] **17 — Experimental native filesystem policy** (`examples/17-native-fs-policy`)
+  Global selection + per-process opt-out authored. Proven live that Box
+  FAILS CLOSED on an unqualified host (this Mac is macOS 26; the feature
+  needs macOS 27+ with an entitled build): the run refuses to start
+  rather than drop the checks. Re-run when macOS/Box qualify.
 
 ## Done — AgentCore
 
@@ -84,8 +89,6 @@ Last updated: 1 December 2026 (Box 0.3.3).
 Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
 and the profile reference). Numbering continues from 08.
 
-- [ ] **17 — Experimental native filesystem policy**
-  The `native-filesystem-policy` selection, globally and per-tool overrides.
 - [ ] **18 — Escape hatches, documented as warnings**
   `contain_egress = false` and `file-watching`: what they open up, why the
   default refuses them, when (rarely) they're justified.
