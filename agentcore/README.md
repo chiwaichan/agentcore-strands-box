@@ -139,6 +139,20 @@ auth.aws.region = "us-west-2"
 auth.aws.service = "bedrock-agentcore"
 ```
 
+## Async tasks (A7)
+
+```sh
+./agentcore/invoke.sh --session work-1 --async "big multi-step task"
+#   -> {"accepted": true, "task": "27038388"}    (immediately)
+./agentcore/invoke.sh --session work-1 --task 27038388
+#   -> {"status": "done", "result": …}           (poll; same session!)
+```
+
+Proven live. While a task runs, `/ping` answers `HealthyBusy`, which
+keeps the session's microVM alive. The task table lives in that microVM,
+so polls must use the same `--session`. The profile's write budget keeps
+a runaway task bounded.
+
 ## Audit in CloudWatch
 
 After every invocation, `app.py` prints the box's full decision history,

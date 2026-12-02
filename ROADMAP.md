@@ -5,7 +5,12 @@ locally and inside Amazon Bedrock AgentCore Runtime.
 
 This file is the tracker. Tick a box when its example folder exists,
 has a README with copy-paste steps, and has been run live at least once.
-Last updated: 1 December 2026 (Box 0.3.3).
+Last updated: 2 December 2026 (Box 0.3.3).
+
+**Status: COMPLETE.** All 20 local examples and all 7 AgentCore items are
+built and ticked. Two carry documented caveats pending upstream: 13 (Box
+0.3.3 stdio MCP handshake) and 17 (needs macOS 27+). Re-test both on each
+Box release.
 
 ## Done — local examples
 
@@ -97,16 +102,9 @@ Last updated: 1 December 2026 (Box 0.3.3).
   `linux/arm64` container (AL2023 + Box + native Claude Code),
   `/invocations` + `/ping` in `app.py`, `deploy.sh`, `invoke.sh`.
 
-## Remaining — local examples
+## Done — AgentCore, the cloud half
 
-Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
-and the profile reference). Numbering continues from 08.
-
-
-## Remaining — AgentCore
-
-The cloud side currently proves only "it runs". Each item below carries
-one local concept into the runtime.
+Each item carries one local concept into the runtime.
 
 - [x] **A1 — Guardrailed runtime** (`agentcore/`)
   Guards shipped (deny folder, no_rm, no_amend, docs route) and proven
@@ -136,9 +134,12 @@ one local concept into the runtime.
   Proven live locally AND from inside the runtime: add_numbers(17,25)=42.
   Learned: Box won't guess a SigV4 scope — a [[egress.*.backends]] row
   with auth.aws.service/region makes gateway hosts signable.
-- [ ] **A7 — Async / long-running task**
-  A multi-minute coding task (clone, edit, test) using AgentCore's async
-  task handling, with budgets (05) keeping it bounded.
+- [x] **A7 — Async / long-running task** (`agentcore/`)
+  `invoke.sh --async` → 202 + task id at once; work runs in a background
+  thread in the microVM; `/ping` reports HealthyBusy meanwhile;
+  `--session … --task <id>` collects the result. Proven live: a
+  multi-file task answered DONE-ALL on poll. The profile's write budget
+  (from 05) bounds any runaway task.
 
 ## Working notes
 

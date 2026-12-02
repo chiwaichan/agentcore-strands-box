@@ -10,8 +10,13 @@ AgentCore contract:
 import json
 import os
 import subprocess
+import threading
 import traceback
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+# A7: async tasks. One microVM per session; tasks live for the session.
+TASKS = {}  # id -> {"status": "running"|"done", "result": dict}
 
 WORKSPACE = "/home/agent/workspace"
 TIMEOUT_SECONDS = 600
@@ -150,7 +155,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/ping":
-            self._send(200, {"status": "Healthy"})
+            # HealthyBusy keeps the session alive while async work runs.
+            busy = any(t["status"] == "running" for t in TASKS.values())
+            self._send(200, {"status": "HealthyBusy" if busy else "Healthy"})
         else:
             self._send(404, {"error": "not found"})
 
@@ -161,9 +168,30 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", 0))
         try:
             payload = json.loads(self.rfile.read(length) or b"{}")
+            # A7: poll a started task (same session -> same microVM).
+            if payload.get("task"):
+                task = TASKS.get(payload["task"])
+                self._send(200, task or {"error": "unknown task"})
+                return
             prompt = payload.get("prompt") or payload.get("input") or ""
             if not prompt:
                 self._send(400, {"error": "send {\"prompt\": \"...\"}"})
+                return
+            # A7: run in the background, answer immediately with a task id.
+            if payload.get("async"):
+                task_id = str(uuid.uuid4())[:8]
+                TASKS[task_id] = {"status": "running", "result": None}
+
+                def work():
+                    try:
+                        TASKS[task_id]["result"] = run_in_box(
+                            prompt, user_id=str(payload.get("user_id") or ""))
+                    finally:
+                        TASKS[task_id]["status"] = "done"
+                        emit_audit()
+
+                threading.Thread(target=work, daemon=True).start()
+                self._send(202, {"accepted": True, "task": task_id})
                 return
             if payload.get("stream"):
                 self.send_response(200)
