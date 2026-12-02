@@ -3,12 +3,14 @@
 AgentCore contract:
   GET  /ping         -> {"status": "Healthy"}
   POST /invocations  -> {"prompt": "..."} in, {"result": "..."} out
+  POST /invocations with {"stream": true} -> text/event-stream, one SSE
+    event per Claude Code stream-json line (init, tool use, text, result)
 """
 
 import json
 import subprocess
 import traceback
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 WORKSPACE = "/home/agent/workspace"
 TIMEOUT_SECONDS = 600
@@ -38,6 +40,32 @@ def run_in_box(prompt: str) -> dict:
     return {"result": proc.stdout[-4000:]}
 
 
+def stream_from_box(prompt: str, wfile) -> None:
+    """Stream Claude Code's stream-json lines as server-sent events."""
+    cmd = [
+        "box", "run", "claude", "--no-banner",
+        "--", "-p", prompt, "--output-format", "stream-json",
+        "--include-partial-messages", "--verbose",
+    ]
+    proc = subprocess.Popen(
+        cmd,
+        cwd=WORKSPACE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    try:
+        for line in proc.stdout:
+            line = line.strip()
+            if line.startswith("{"):
+                wfile.write(f"data: {line}\n\n".encode())
+                wfile.flush()
+    finally:
+        code = proc.wait(timeout=30)
+        wfile.write(f'data: {{"type": "exit", "code": {code}}}\n\n'.encode())
+        wfile.flush()
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: dict) -> None:
         data = json.dumps(body).encode()
@@ -64,6 +92,13 @@ class Handler(BaseHTTPRequestHandler):
             if not prompt:
                 self._send(400, {"error": "send {\"prompt\": \"...\"}"})
                 return
+            if payload.get("stream"):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                stream_from_box(prompt, self.wfile)
+                return
             self._send(200, run_in_box(prompt))
         except subprocess.TimeoutExpired:
             self._send(504, {"error": "box run timed out"})
@@ -73,4 +108,5 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    HTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+    # Threading: health pings keep answering while an invocation runs.
+    ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()

@@ -113,9 +113,11 @@ one local concept into the runtime.
   live INSIDE the microVM: strandsagents.com 200, example.com denied,
   rm denied, --amend denied. Fixed along the way: coreutils conflict in
   AL2023, invoke.sh payload base64 mangling, tracebacks to CloudWatch.
-- [ ] **A2 — Streaming responses**
-  Stream Claude Code output token-by-token through `/invocations`
-  instead of returning one blob.
+- [x] **A2 — Streaming responses** (`agentcore/app.py`)
+  `{"stream": true}` → text/event-stream; Claude Code stream-json lines
+  forwarded as SSE. Proven live: 30+ events per short prompt via
+  `invoke.sh --stream`. Server is now ThreadingHTTPServer so pings
+  answer during long invocations.
 - [ ] **A3 — Sessions**
   Use `runtimeSessionId` so one box/conversation persists across invokes
   within a session's microVM; show Box storage carrying agent state.

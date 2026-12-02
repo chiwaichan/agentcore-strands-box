@@ -46,7 +46,14 @@ export AWS_PROFILE=dev-admin
 ```sh
 export AWS_PROFILE=dev-admin
 ./agentcore/invoke.sh "List the files in your project and say hi"
+
+# Streaming: one SSE event per step (init, tool use, text deltas, result)
+./agentcore/invoke.sh --stream "say hi"
 ```
+
+Streaming proven live: `--stream` returned 30+ `data:` events for a
+short prompt — Claude Code's `stream-json` lines forwarded as SSE
+through `/invocations` (`{"stream": true}` in the payload).
 
 ## Proven live in the microVM (2 Dec 2026)
 
