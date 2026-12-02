@@ -62,6 +62,11 @@ Last updated: 1 December 2026 (Box 0.3.3).
   Proven live on macOS: mac route 200, linux route's permits don't exist.
   Learned: [agent.env] reaches the agent process only, not the box shell
   — verify conditions with `box profile show --full`.
+- [x] **15 — Wildcard and port-scoped egress** (`examples/15-egress-advanced`)
+  Proven live: *.github.io subdomains reached (two of them), apex denied,
+  example.com:443 200 vs :8443 denied-before-connect. Learned: wildcards
+  are credentialed-route-only; phantom inject refuses requests without
+  the stand-in ("egress gateway refused").
 
 ## Done — AgentCore
 
@@ -74,9 +79,6 @@ Last updated: 1 December 2026 (Box 0.3.3).
 Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
 and the profile reference). Numbering continues from 08.
 
-- [ ] **15 — Wildcard and port-scoped egress**
-  `*.example.com` subdomain matching, non-443 ports, the 100-destination
-  limit, and `upgrade_http` for tools that can't trust the box certificate.
 - [ ] **16 — Storage and sessions**
   Where agent settings/sessions live per profile; `box profile reset` to
   start fresh; `[tool.<name>.storage]` copy/link/link-children rows.

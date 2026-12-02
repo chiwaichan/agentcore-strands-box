@@ -1,0 +1,13 @@
+// Scoped policy (from the @box/scoped starter): no open network rule.
+// The agent reaches only what the packs route: Bedrock (from @box/bedrock),
+// npm registry (from @box/npm), git hosts (from @box/git).
+
+// Let the box's shell run each command the agent gives it. Each file a
+// command touches is still its own decision.
+@id("shell_commands")
+permit (principal, action == Box::Action::"shell:exec", resource);
+
+// Let programs read and write /dev/null.
+@id("dev_null")
+permit (principal, action in [Box::Action::"fs:read", Box::Action::"fs:write"], resource)
+when { context.input.path == "/dev/null" };

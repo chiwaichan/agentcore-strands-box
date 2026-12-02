@@ -1,0 +1,37 @@
+# Finer-grained egress: wildcard subdomains and ports.
+# Run from the project folder:
+#   ./install-profiles.sh && box run egress-advanced
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "egress-advanced"
+
+[project]
+access = "write"
+
+[options]
+claude.host = "bedrock"
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+
+# Wildcard: *.github.io matches every subdomain (any GitHub Pages site).
+# The apex github.io itself is NOT covered by the wildcard.
+# Wildcards (and paths) are a CREDENTIALED-route feature — a public route
+# takes plain host[:port] names only. So this route carries a token
+# (export PAGES_TOKEN=demo is fine; GitHub Pages ignores it), and one
+# credentialed route takes exactly one destination.
+[egress.pages]
+destinations = ["*.github.io"]
+secret.ref = "env://PAGES_TOKEN"
+
+# Port is part of the destination. This permits example.com:443 ONLY —
+# example.com:8443 stays denied. (Default port is 443 when omitted;
+# destinations are host[:port], never URLs — no scheme, no path.)
+[egress.example]
+destinations = ["example.com:443"]
