@@ -1,0 +1,40 @@
+# One profile, two shapes: values and routes conditioned on the OS.
+# The same file resolves differently on this Mac and inside the Linux
+# container (agentcore/) — no per-OS profile forks to maintain.
+# Run from the project folder:
+#   ./install-profiles.sh && box run per-os
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "per-os"
+
+[project]
+access = "write"
+
+[options]
+claude.host = "bedrock"
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+# A conditioned VALUE: `{ value = ..., when = ... }`. When the condition
+# is false the variable simply isn't set. (Don't put `when` on the whole
+# [agent.env] table — false would strip ALL merged variables, the model
+# pin above included.) Note: agent env goes to the AGENT process; the
+# box shell has its own — check it with `box profile show per-os --full`.
+BOX_OS = { value = "macos", when = "macos" }
+
+# Conditioned ROUTES: a whole table takes `when` directly.
+# On a Mac, developer.apple.com is reachable and kernel.org is refused;
+# on Linux it flips.
+[egress.mac-docs]
+destinations = ["developer.apple.com"]
+when = "macos"
+
+[egress.linux-docs]
+destinations = ["kernel.org"]
+when = "linux"

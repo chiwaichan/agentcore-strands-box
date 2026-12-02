@@ -39,6 +39,7 @@ box run net-scoped
 | 11 | [examples/11-model-providers](examples/11-model-providers) | Anthropic API, claude.ai subscription, OpenAI |
 | 12 | [examples/12-tool-packs](examples/12-tool-packs) | gh + uv packs, and a custom jq tool |
 | 13 | [examples/13-local-mcp](examples/13-local-mcp) | Local stdio MCP servers (and a Box 0.3.3 limit) |
+| 14 | [examples/14-conditions](examples/14-conditions) | One profile, per-OS routes and values |
 | ☁️ | [agentcore](agentcore) | The same box, deployed inside AgentCore Runtime |
 
 Each folder has its own README with copy-paste commands.

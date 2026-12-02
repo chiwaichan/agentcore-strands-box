@@ -57,6 +57,11 @@ Last updated: 1 December 2026 (Box 0.3.3).
   06's HTTP server answered a real tool call live during the comparison.
   Also learned: project .mcp.json sits behind a trust dialog headless
   runs can't answer — use `--mcp-config <file> --strict-mcp-config`.
+- [x] **14 — Conditions and per-OS profiles** (`examples/14-conditions`)
+  `when` on a route table, on a wrapped value, and variable/equals form.
+  Proven live on macOS: mac route 200, linux route's permits don't exist.
+  Learned: [agent.env] reaches the agent process only, not the box shell
+  — verify conditions with `box profile show --full`.
 
 ## Done — AgentCore
 
@@ -69,9 +74,6 @@ Last updated: 1 December 2026 (Box 0.3.3).
 Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
 and the profile reference). Numbering continues from 08.
 
-- [ ] **14 — Conditions and per-OS profiles**
-  `when = "linux"` / `when = "macos"` on values and routes; one profile
-  that resolves differently on Mac vs the Linux container.
 - [ ] **15 — Wildcard and port-scoped egress**
   `*.example.com` subdomain matching, non-443 ports, the 100-destination
   limit, and `upgrade_http` for tools that can't trust the box certificate.
