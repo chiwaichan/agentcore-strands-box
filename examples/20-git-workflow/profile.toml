@@ -1,0 +1,31 @@
+# The capstone: a real git workflow under every guardrail at once.
+#   - scoped network (git/GitHub hosts via packs, Bedrock, nothing else)
+#   - gh under policy (example 12)
+#   - GITHUB_TOKEN as a credentialed route — agent sees a stand-in (ex 07)
+#   - test-before-push and no-amend guards (example 04)
+# Run from the project folder:
+#   export GITHUB_TOKEN=ghp_...   # or any value just to watch the guards
+#   ./install-profiles.sh && box run git-capstone
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/gh", "@box/node", "@box/npm"]
+policies = ["policy.dw", "guards.dw"]
+
+[profile]
+name = "git-capstone"
+
+[project]
+access = "write"
+
+[options]
+claude.host = "bedrock"
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+
+# The real token stays outside; the box injects it on api.github.com only.
+[egress.github]
+destinations = ["api.github.com"]
+secret.ref = "env://GITHUB_TOKEN"

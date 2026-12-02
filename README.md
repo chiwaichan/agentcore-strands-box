@@ -45,6 +45,7 @@ box run net-scoped
 | 17 | [examples/17-native-fs-policy](examples/17-native-fs-policy) | Experimental kernel-level file checks (fails closed) |
 | 18 | [examples/18-escape-hatches](examples/18-escape-hatches) | contain_egress and file-watching: what they cost |
 | 19 | [examples/19-storage-mounts](examples/19-storage-mounts) | Incoming mounts on Linux, one profile both OSes |
+| 20 | [examples/20-git-workflow](examples/20-git-workflow) | Capstone: clone→commit→guarded push, end to end |
 | ☁️ | [agentcore](agentcore) | The same box, deployed inside AgentCore Runtime |
 
 Each folder has its own README with copy-paste commands.
