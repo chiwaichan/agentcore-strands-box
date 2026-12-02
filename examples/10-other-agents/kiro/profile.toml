@@ -1,0 +1,19 @@
+# Kiro CLI (AWS) in a box. Kiro brings its own login (Builder ID / IAM
+# Identity Center, done INSIDE the box on first run) or a Kiro API key.
+# Setup on the host, once, then run:
+#   KIRO_RUNTIME_DIR=~/.kiro-runtime kiro-cli --v3 chat --list-sessions
+#   ./install-profiles.sh && box run kiro-box
+packs = ["@box/kiro", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "kiro-box"
+
+[project]
+access = "write"
+
+[options]
+agent.skip-permissions = "true"
+kiro.import-mcp = "false"
+# The box reads Kiro's unpacked runtime from a host folder it cannot write.
+kiro.runtime = "~/.kiro-runtime"

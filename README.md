@@ -35,6 +35,7 @@ box run net-scoped
 | 07 | [examples/07-credentialed-route](examples/07-credentialed-route) | Use an API key the agent never sees |
 | 08 | [examples/08-audit-history](examples/08-audit-history) | Read back every allow/deny decision |
 | 09 | [examples/09-headless-ci](examples/09-headless-ci) | Headless runs and a CI gate on exit codes |
+| 10 | [examples/10-other-agents](examples/10-other-agents) | Codex and Kiro in the same box |
 | ☁️ | [agentcore](agentcore) | The same box, deployed inside AgentCore Runtime |
 
 Each folder has its own README with copy-paste commands.

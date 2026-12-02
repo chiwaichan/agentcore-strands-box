@@ -31,6 +31,13 @@ Last updated: 1 December 2026 (Box 0.3.3).
   and gates on PASS/FAIL. Proven live (BOX-OK + a real PASS).
   Learned: a profile with no `policies` is default-deny for everything,
   even `echo` — ship a `policy.dw` baseline with every profile.
+- [x] **10 — Other agents: Codex and Kiro** (`examples/10-other-agents`)
+  `codex-box` proven live up to the model: native binary (not the npm
+  wrapper) runs boxed, requests reach Bedrock signed. Blocked past that by
+  the account: gpt-5.x gated (403), gpt-oss has no Responses API, Codex
+  refuses `wire_api = "chat"`. `kiro-box` authored, needs kiro-cli + its
+  interactive login to run. Learned: codex.host "amazon-bedrock" needs
+  @box/bedrock-mantle; "amazon-bedrock-runtime" needs @box/bedrock.
 
 ## Done — AgentCore
 
@@ -43,9 +50,6 @@ Last updated: 1 December 2026 (Box 0.3.3).
 Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
 and the profile reference). Numbering continues from 08.
 
-- [ ] **10 — Other agents: Codex and Kiro**
-  Box ships three starters (`claude`, `codex`, `kiro`). Same policy ideas,
-  different agent — shows the box is agent-agnostic.
 - [ ] **11 — Other model providers**
   The packs folder has `anthropic` (direct API key), `claude-subscription`
   (Max/Pro login), `openai`, and `bedrock-mantle`. One profile per provider;

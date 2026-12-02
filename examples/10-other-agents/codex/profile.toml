@@ -1,0 +1,25 @@
+# OpenAI Codex CLI in a box, talking to a model on Amazon Bedrock.
+# Run from the project folder:
+#   ./install-profiles.sh && box run codex-box
+packs = ["@box/codex", "@box/bedrock-mantle", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "codex-box"
+
+[project]
+access = "write"
+
+[options]
+# amazon-bedrock talks to Bedrock's OpenAI-compatible endpoint
+# (bedrock-mantle.<region>.api.aws, via the @box/bedrock-mantle pack),
+# signed with your AWS profile OUTSIDE the box. The other host,
+# "amazon-bedrock-runtime", pairs with @box/bedrock instead.
+codex.host = "amazon-bedrock"
+# The box needs the NATIVE codex binary (same story as Claude Code: the
+# npm wrapper script cannot start in a box). See the README for the link step.
+codex.path = "~/.local/bin/codex"
+bedrock.sign-in = "aws"
+agent.skip-permissions = "true"
+codex.import-mcp = "false"
+codex.import-hooks = "false"

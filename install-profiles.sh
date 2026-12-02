@@ -10,7 +10,7 @@ set -e
 BOX_PROFILES="${BOX_HOME:-$HOME/.strands/box}/profiles"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-for dir in "$HERE"/examples/*/; do
+for dir in "$HERE"/examples/*/ "$HERE"/examples/*/*/; do
   [ -f "$dir/profile.toml" ] || continue
   name=$(sed -n 's/^name = "\(.*\)"/\1/p' "$dir/profile.toml")
   [ -n "$name" ] || continue
@@ -25,6 +25,8 @@ for dir in "$HERE"/examples/*/; do
     perl -i -pe "s|^claude\.host = \"bedrock\"\$|claude.host = \"bedrock\"\nclaude.path = \"$HOME/.local/bin/claude\"|" \
       "$BOX_PROFILES/$name/profile.toml"
   fi
+  # Program paths must be absolute: expand a leading ~ in any *.path option.
+  perl -i -pe "s|^(\w+\.path = \")~/|\$1$HOME/|" "$BOX_PROFILES/$name/profile.toml"
   echo "installed: $name  (from $(basename "$dir"))"
 done
 

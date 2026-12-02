@@ -1,0 +1,7 @@
+// Scoped baseline: shell commands allowed, network only via pack routes.
+@id("shell_commands")
+permit (principal, action == Box::Action::"shell:exec", resource);
+
+@id("dev_null")
+permit (principal, action in [Box::Action::"fs:read", Box::Action::"fs:write"], resource)
+when { context.input.path == "/dev/null" };
