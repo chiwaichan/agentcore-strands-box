@@ -67,6 +67,11 @@ Last updated: 1 December 2026 (Box 0.3.3).
   example.com:443 200 vs :8443 denied-before-connect. Learned: wildcards
   are credentialed-route-only; phantom inject refuses requests without
   the stand-in ("egress gateway refused").
+- [x] **16 — Storage and sessions** (`examples/16-storage-sessions`)
+  All four proofs live: cross-run persistence in a declared [storage]
+  directory, a keep-selected single-key settings copy, conversation
+  continuity via `-- --continue`, and `box profile reset --no-ask`
+  wiping storage.
 
 ## Done — AgentCore
 
@@ -79,9 +84,6 @@ Last updated: 1 December 2026 (Box 0.3.3).
 Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
 and the profile reference). Numbering continues from 08.
 
-- [ ] **16 — Storage and sessions**
-  Where agent settings/sessions live per profile; `box profile reset` to
-  start fresh; `[tool.<name>.storage]` copy/link/link-children rows.
 - [ ] **17 — Experimental native filesystem policy**
   The `native-filesystem-policy` selection, globally and per-tool overrides.
 - [ ] **18 — Escape hatches, documented as warnings**

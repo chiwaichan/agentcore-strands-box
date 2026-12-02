@@ -1,0 +1,39 @@
+# Where a boxed agent's state LIVES, and how to control it.
+# Everything an agent keeps (settings, sessions, caches, your declared
+# folders) is under ~/.strands/box/storage/<profile>/default/ — shared by
+# every project and run of the profile, wiped by `box profile reset`.
+# Run from the project folder:
+#   ./install-profiles.sh && box run storage-demo
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "storage-demo"
+
+[project]
+access = "write"
+
+# A storage directory of your own. Box creates
+#   ~/.strands/box/storage/storage-demo/default/agent/notes
+# and gives the agent read/write grants and permits for it automatically.
+[storage]
+directories = ["notes"]
+
+# Copy ONE safe key from a host settings file into storage, once, on the
+# profile's first run. Never copy credential files; select keys instead.
+[[storage.files]]
+source = "${{ home }}/.claude/settings.json"
+target = "notes/host-theme.json"
+kind = "json"
+optional = true
+keep = [["theme"]]
+
+[options]
+claude.host = "bedrock"
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
