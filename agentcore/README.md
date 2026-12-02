@@ -112,6 +112,11 @@ Setup once:
 plus `bedrock-agentcore:GetWorkloadAccessTokenForUserId` /
 `GetResourceApiKey` and `secretsmanager:GetSecretValue` on the execution role.
 
+Note: the provider stores its key in a Secrets Manager secret (~$0.40/mo).
+This demo's provider has been DELETED to avoid that — recreate it with the
+command above to re-run A5. Without it, invocations still work; the route
+just carries a placeholder.
+
 ## Gateway as the MCP server (A6)
 
 AgentCore Gateway turns a Lambda into MCP tools; the box signs each MCP
