@@ -8,15 +8,42 @@ AgentCore contract:
 """
 
 import json
+import os
 import subprocess
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 WORKSPACE = "/home/agent/workspace"
 TIMEOUT_SECONDS = 600
+# The runtime's auto-created workload identity and the API-key provider
+# made with: aws bedrock-agentcore-control create-api-key-credential-provider
+WORKLOAD_NAME = os.environ.get("WORKLOAD_NAME", "agentcore_strands_box-KYK5KlHrTH")
+KEY_PROVIDER = os.environ.get("KEY_PROVIDER", "box-demo")
 
 
-def run_in_box(prompt: str, continue_conv: bool = False) -> dict:
+def fetch_identity_key(user_id):  # -> str or None (py3.9 in the image)
+    """Fetch the vaulted API key from AgentCore Identity.
+
+    The key lives in Identity's vault — not in this image, not in an env
+    var, never shown to the agent (Box hands the agent a stand-in).
+    """
+    try:
+        import boto3  # installed in the image
+
+        client = boto3.client("bedrock-agentcore", region_name="us-west-2")
+        token = client.get_workload_access_token_for_user_id(
+            workloadName=WORKLOAD_NAME, userId=user_id,
+        )["workloadAccessToken"]
+        return client.get_resource_api_key(
+            resourceCredentialProviderName=KEY_PROVIDER,
+            workloadIdentityToken=token,
+        )["apiKey"]
+    except Exception:  # noqa: BLE001 - run without the key rather than fail
+        traceback.print_exc()
+        return None
+
+
+def run_in_box(prompt: str, continue_conv: bool = False, user_id: str = "") -> dict:
     """Run one Claude Code turn inside a box and return its output."""
     cmd = [
         "box", "run", "claude", "--no-banner",
@@ -26,12 +53,23 @@ def run_in_box(prompt: str, continue_conv: bool = False) -> dict:
         # Same AgentCore session -> same microVM -> the box's storage
         # still holds the conversation; --continue resumes it.
         cmd.append("--continue")
+    env = dict(os.environ)
+    # The credentialed route needs its variable to exist; a placeholder
+    # keeps keyless invocations working.
+    env.setdefault("DEMO_API_KEY", "not-configured")
+    if user_id:
+        key = fetch_identity_key(user_id)
+        if key:
+            # Box's credentialed route swaps the agent's stand-in for
+            # this value on requests to the route's host only.
+            env["DEMO_API_KEY"] = key
     proc = subprocess.run(
         cmd,
         cwd=WORKSPACE,
         capture_output=True,
         text=True,
         timeout=TIMEOUT_SECONDS,
+        env=env,
     )
     if proc.returncode != 0:
         return {"error": proc.stderr[-4000:], "exit_code": proc.returncode}
@@ -132,7 +170,11 @@ class Handler(BaseHTTPRequestHandler):
                 stream_from_box(prompt, self.wfile)
                 emit_audit()
                 return
-            result = run_in_box(prompt, bool(payload.get("continue")))
+            result = run_in_box(
+                prompt,
+                bool(payload.get("continue")),
+                str(payload.get("user_id") or ""),
+            )
             emit_audit()
             self._send(200, result)
         except subprocess.TimeoutExpired:

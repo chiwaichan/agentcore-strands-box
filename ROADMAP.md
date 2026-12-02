@@ -125,10 +125,12 @@ one local concept into the runtime.
   Every allow/deny printed as BOX-AUDIT lines after each invocation.
   Proven live: the example.com deny is searchable in the runtime's
   CloudWatch log group.
-- [ ] **A5 — AgentCore Identity for credentials**
-  Replace env-var tokens with AgentCore Identity-vended credentials
-  feeding a Box credentialed route — keys stay outside the box *and*
-  outside the container image.
+- [x] **A5 — AgentCore Identity for credentials** (`agentcore/`)
+  Key vaulted in an Identity api-key provider; app.py fetches it per
+  request (workload token → GetResourceApiKey) and feeds a Box
+  credentialed route. Proven live: agent env shows a stand-in, and Box
+  even redacts the real key from the echoed response ([REDACTED]).
+  Found: container py3.9 rejects `str | None` annotations.
 - [ ] **A6 — AgentCore Gateway as the MCP server**
   Point example 06's pattern at an AgentCore Gateway endpoint: Gateway
   turns APIs into MCP tools, Box caps and audits the calls.

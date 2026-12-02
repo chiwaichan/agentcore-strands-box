@@ -84,6 +84,34 @@ One invocation, four checks, from inside the deployed runtime:
 
 Same `.dw` rules as the local examples, enforced in the cloud.
 
+## Identity-vended credentials (A5)
+
+The demo key lives in an AgentCore Identity **API-key credential
+provider** (`box-demo`) — not in the image, not in an env var, not in
+code. Per request:
+
+1. `app.py` gets a workload access token
+   (`GetWorkloadAccessTokenForUserId`, the runtime's auto-created
+   workload identity, `user_id` from the payload).
+2. Trades it for the key (`GetResourceApiKey`) and hands it to `box run`
+   as `DEMO_API_KEY`.
+3. The profile's credentialed route (`postman-echo.com`) gives the agent
+   a STAND-IN and injects the real key on the wire.
+
+Proven live:
+
+```sh
+./agentcore/invoke.sh --user demo-user "curl postman-echo.com/get with Bearer $DEMO_API_KEY; show the header and your env value"
+# env the agent sees:   strands_box_5640…   (stand-in)
+# echo response header: Bearer [REDACTED]   (Box scrubs the real key
+#                        from the RESPONSE too — unreadable both ways)
+```
+
+Setup once:
+`aws bedrock-agentcore-control create-api-key-credential-provider --name box-demo --api-key …`
+plus `bedrock-agentcore:GetWorkloadAccessTokenForUserId` /
+`GetResourceApiKey` and `secretsmanager:GetSecretValue` on the execution role.
+
 ## Audit in CloudWatch
 
 After every invocation, `app.py` prints the box's full decision history,
