@@ -34,6 +34,7 @@ box run net-scoped
 | 06 | [examples/06-mcp-server](examples/06-mcp-server) | An MCP server with a call limit |
 | 07 | [examples/07-credentialed-route](examples/07-credentialed-route) | Use an API key the agent never sees |
 | 08 | [examples/08-audit-history](examples/08-audit-history) | Read back every allow/deny decision |
+| 09 | [examples/09-headless-ci](examples/09-headless-ci) | Headless runs and a CI gate on exit codes |
 | ☁️ | [agentcore](agentcore) | The same box, deployed inside AgentCore Runtime |
 
 Each folder has its own README with copy-paste commands.

@@ -25,6 +25,12 @@ Last updated: 1 December 2026 (Box 0.3.3).
   Agent holds a stand-in; Box swaps in the real `GITHUB_TOKEN` only for `api.github.com`.
 - [x] **08 — Audit and history** (`examples/08-audit-history`)
   `box runs list`, `box runs history`, `box explain`.
+- [x] **09 — Headless / CI mode** (`examples/09-headless-ci`)
+  `box run headless --no-banner -- -p "<prompt>"`; answer on stdout, Box
+  notes on stderr, Claude Code's exit code. `ci-gate.sh` reviews the diff
+  and gates on PASS/FAIL. Proven live (BOX-OK + a real PASS).
+  Learned: a profile with no `policies` is default-deny for everything,
+  even `echo` — ship a `policy.dw` baseline with every profile.
 
 ## Done — AgentCore
 
@@ -37,9 +43,6 @@ Last updated: 1 December 2026 (Box 0.3.3).
 Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
 and the profile reference). Numbering continues from 08.
 
-- [ ] **09 — Headless / CI mode**
-  `box run <profile> -- claude -p "<prompt>"` non-interactively; exit codes;
-  a sample GitHub Actions / local script that gates a commit on a boxed agent run.
 - [ ] **10 — Other agents: Codex and Kiro**
   Box ships three starters (`claude`, `codex`, `kiro`). Same policy ideas,
   different agent — shows the box is agent-agnostic.

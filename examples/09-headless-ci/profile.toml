@@ -1,0 +1,23 @@
+# Headless runs: no prompts, no UI — made for scripts and CI.
+# Run from the project folder:
+#   ./install-profiles.sh && box run headless --no-banner -- -p "say hi"
+packs = ["@box/claude", "@box/bedrock", "@box/git", "@box/node", "@box/npm"]
+policies = ["policy.dw"]
+
+[profile]
+name = "headless"
+
+[project]
+access = "write"
+
+[options]
+claude.host = "bedrock"
+# Non-interactive: nobody is there to answer a prompt.
+# The box policy is the guardrail (yolo mode, safely).
+agent.skip-permissions = "true"
+bedrock.sign-in = "aws"
+claude.import-mcp = "false"
+claude.import-hooks = "false"
+
+[agent.env]
+ANTHROPIC_MODEL = "us.anthropic.claude-haiku-4-5-20251001-v1:0"

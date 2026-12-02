@@ -10,11 +10,15 @@ set -e
 BOX_PROFILES="${BOX_HOME:-$HOME/.strands/box}/profiles"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-for dir in "$HERE"/examples/0[2-7]-*/; do
+for dir in "$HERE"/examples/*/; do
+  [ -f "$dir/profile.toml" ] || continue
   name=$(sed -n 's/^name = "\(.*\)"/\1/p' "$dir/profile.toml")
   [ -n "$name" ] || continue
   mkdir -p "$BOX_PROFILES/$name"
-  cp "$dir"profile.toml "$dir"*.dw "$BOX_PROFILES/$name/"
+  cp "$dir"profile.toml "$BOX_PROFILES/$name/"
+  for dw in "$dir"*.dw; do
+    [ -f "$dw" ] && cp "$dw" "$BOX_PROFILES/$name/"
+  done
   # The box needs Claude Code's native build. If one is installed, pin it,
   # so a Homebrew/npm claude on PATH doesn't shadow it.
   if [ -x "$HOME/.local/bin/claude" ]; then
