@@ -4,6 +4,7 @@ Trying out [Strands Box](https://strandsagents.com/docs/user-guide/box/quickstar
 alone first, then inside [Amazon Bedrock AgentCore Runtime](https://aws.amazon.com/bedrock/agentcore/).
 
 **Start here: [WHAT-WAS-DONE.md](WHAT-WAS-DONE.md)** — a short, plain write-up of everything in this repo.
+**Tracking: [ROADMAP.md](ROADMAP.md)** — every example done so far vs the full list to build, local and AgentCore.
 
 ## The idea
 

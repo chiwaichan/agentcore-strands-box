@@ -1,0 +1,115 @@
+# Roadmap — current vs complete
+
+The goal of this repo: **one example for every way to use Strands Box**,
+locally and inside Amazon Bedrock AgentCore Runtime.
+
+This file is the tracker. Tick a box when its example folder exists,
+has a README with copy-paste steps, and has been run live at least once.
+Last updated: 1 December 2026 (Box 0.3.3).
+
+## Done — local examples
+
+- [x] **01 — Hello box** (`examples/01-hello-box`)
+  Claude Code in a box via Bedrock. Proven live ("BOX-OK").
+- [x] **02 — Scoped network** (`examples/02-network-scoped`)
+  Only named hosts allowed, everything else `default-deny`. Proven live.
+- [x] **03 — Filesystem guardrails** (`examples/03-filesystem-guardrails`)
+  Denied folders, read-only folders, `no_rm` / `no_delete` policy rules.
+- [x] **04 — Command guards** (`examples/04-command-guards`)
+  Stateful policy: `git push` only after `npm test` passed; `--amend` refused.
+- [x] **05 — Budgets and rate limits** (`examples/05-budgets-rate-limits`)
+  50 file writes/hour, 60 GitHub responses/10 min.
+- [x] **06 — MCP server under policy** (`examples/06-mcp-server`)
+  Remote HTTP MCP (AWS Knowledge) capped at 30 responses/hour.
+- [x] **07 — Credentialed route** (`examples/07-credentialed-route`)
+  Agent holds a stand-in; Box swaps in the real `GITHUB_TOKEN` only for `api.github.com`.
+- [x] **08 — Audit and history** (`examples/08-audit-history`)
+  `box runs list`, `box runs history`, `box explain`.
+
+## Done — AgentCore
+
+- [x] **Basic runtime** (`agentcore/`)
+  `linux/arm64` container (AL2023 + Box + native Claude Code),
+  `/invocations` + `/ping` in `app.py`, `deploy.sh`, `invoke.sh`.
+
+## Remaining — local examples
+
+Drawn from Box 0.3.3's feature surface (`box help agent`, the packs folder,
+and the profile reference). Numbering continues from 08.
+
+- [ ] **09 — Headless / CI mode**
+  `box run <profile> -- claude -p "<prompt>"` non-interactively; exit codes;
+  a sample GitHub Actions / local script that gates a commit on a boxed agent run.
+- [ ] **10 — Other agents: Codex and Kiro**
+  Box ships three starters (`claude`, `codex`, `kiro`). Same policy ideas,
+  different agent — shows the box is agent-agnostic.
+- [ ] **11 — Other model providers**
+  The packs folder has `anthropic` (direct API key), `claude-subscription`
+  (Max/Pro login), `openai`, and `bedrock-mantle`. One profile per provider;
+  shows `secret.header` and `secret.phantom_prefix` for API-key routes.
+- [ ] **12 — Tool packs**
+  Add tools under policy: `gh`, `go`, `cargo`, `uv`/`uvx`, `rg`, `bunx`.
+  Show a custom `[tool.<name>] program = ...` for a tool Box has no pack for.
+- [ ] **13 — Local stdio MCP server**
+  06 used a remote HTTP server; this one runs a local stdio MCP server
+  inside the box with its own filesystem grants and call caps.
+- [ ] **14 — Conditions and per-OS profiles**
+  `when = "linux"` / `when = "macos"` on values and routes; one profile
+  that resolves differently on Mac vs the Linux container.
+- [ ] **15 — Wildcard and port-scoped egress**
+  `*.example.com` subdomain matching, non-443 ports, the 100-destination
+  limit, and `upgrade_http` for tools that can't trust the box certificate.
+- [ ] **16 — Storage and sessions**
+  Where agent settings/sessions live per profile; `box profile reset` to
+  start fresh; `[tool.<name>.storage]` copy/link/link-children rows.
+- [ ] **17 — Experimental native filesystem policy**
+  The `native-filesystem-policy` selection, globally and per-tool overrides.
+- [ ] **18 — Escape hatches, documented as warnings**
+  `contain_egress = false` and `file-watching`: what they open up, why the
+  default refuses them, when (rarely) they're justified.
+- [ ] **19 — Incoming storage mounts (Linux only)**
+  `filesystem.receive_mounts` with `when = "linux"` — mounting prepared
+  data into the box; pairs naturally with the AgentCore container.
+- [ ] **20 — Full git workflow under guardrails**
+  Combines 04 + 07 + 12: boxed agent clones, branches, commits, and pushes
+  via `gh` with a credentialed route and test-before-push guard — the
+  "real project" capstone for local use.
+
+## Remaining — AgentCore
+
+The cloud side currently proves only "it runs". Each item below carries
+one local concept into the runtime.
+
+- [ ] **A1 — Guardrailed runtime**
+  Ship the policies from 02–05 into the container profile, then prove a
+  deny from inside AgentCore (e.g. `curl example.com` refused in the microVM).
+- [ ] **A2 — Streaming responses**
+  Stream Claude Code output token-by-token through `/invocations`
+  instead of returning one blob.
+- [ ] **A3 — Sessions**
+  Use `runtimeSessionId` so one box/conversation persists across invokes
+  within a session's microVM; show Box storage carrying agent state.
+- [ ] **A4 — Audit to CloudWatch**
+  After each invocation, emit `box runs history` as structured logs /
+  OTEL spans so every allow/deny is visible in the AWS console.
+- [ ] **A5 — AgentCore Identity for credentials**
+  Replace env-var tokens with AgentCore Identity-vended credentials
+  feeding a Box credentialed route — keys stay outside the box *and*
+  outside the container image.
+- [ ] **A6 — AgentCore Gateway as the MCP server**
+  Point example 06's pattern at an AgentCore Gateway endpoint: Gateway
+  turns APIs into MCP tools, Box caps and audits the calls.
+- [ ] **A7 — Async / long-running task**
+  A multi-minute coding task (clone, edit, test) using AgentCore's async
+  task handling, with budgets (05) keeping it bounded.
+
+## Working notes
+
+- Box is a developer preview — re-check `box help agent` when the version
+  moves past 0.3.3; packs and keys may change, and 17's feature may stabilise.
+- Every profile must keep pinning the **native** Claude Code binary and
+  `us.anthropic.claude-haiku-4-5-20251001-v1:0` until Claude 5 is ungated
+  for this account.
+- New local examples: add the folder, a `profile.toml` + policy files,
+  a README with copy-paste steps, wire it into `install-profiles.sh`,
+  and add a row to the README table. Then tick it here.
